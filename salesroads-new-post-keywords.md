@@ -138,3 +138,17 @@
 - **It speaks to the buyer:** VPs of Sales and founders diagnosing why pipeline is short, the step before they look for outsourcing.
 - **It has proof to anchor each challenge:** reaching decision-makers (AchieveIt: 937 meetings with local government), data quality (98% accuracy, 14+ sources), cost of outbound (Unishippers: 20% lower cost per appointment). It can also link to the C-level, list-building and SDR pages.
 - **Guard:** /tactics/lead-generation-challenges/ covers lead-gen-specific challenges. Keep this one about the sales *organization* (cycle length, buying committees, rep ramp and turnover, pipeline coverage) and link lead-gen challenges for the top-of-funnel part. Be honest about which challenges outsourcing doesn't fix (pricing, product fit).
+
+---
+
+## Addendum 3 (2026-11-30): "B2B sales conversation preparation techniques"
+
+**Verdict: ❌ not as phrased. ⚠️ Possible as "pre-call planning" with an AE-meeting angle (verify volume first).**
+
+- **Overlaps three existing posts:** /tactics/cold-call-prep/ ("How to Prep for a Cold Call: A 3-Step Process for SDRs": confirm target → hypothesis of need → connect to person), /tactics/discovery-call/ (structure of the discovery call, minute by minute) and /tactics/the-ultimate-guide-to-starting-a-sales-conversation/. A "sales conversation preparation" post would split signals with cold-call-prep in particular.
+- **The phrasing looks like a prompt-style long-tail** (like the "Evaluate the B2B company…" entries in the list), so expect near-zero volume. The terms people actually search are "sales call preparation" and "pre-call planning". Check them in Semrush.
+- **If a new post is wanted, use a distinct angle:** *preparing an AE for a meeting the SDR booked* (pre-call planning checklist: read the handoff notes, confirm the buying committee, re-verify the trigger, plan the first 5 minutes). Why it fits:
+  1. The handoff is a SalesRoads differentiator ("we provide your AE with the relevant call context and qualification details") that no post explains.
+  2. It ties to the outcomes buyers judge an appointment-setting vendor on (held and closed meetings). Proof: Factor 26% of appointments closed; AchieveIt "the first appointment they set closed a couple weeks later".
+  3. It links naturally to /appointment-setting-services/ and the C-level article (the "equip the sales team with complete context" section).
+- **Guard:** SDR cold-call prep stays on /tactics/cold-call-prep/, and how to run the call stays on /tactics/discovery-call/. The new post covers only the gap between "meeting booked" and "meeting starts".
