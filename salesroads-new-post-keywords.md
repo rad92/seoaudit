@@ -152,3 +152,20 @@
   2. It ties to the outcomes buyers judge an appointment-setting vendor on (held and closed meetings). Proof: Factor 26% of appointments closed; AchieveIt "the first appointment they set closed a couple weeks later".
   3. It links naturally to /appointment-setting-services/ and the C-level article (the "equip the sales team with complete context" section).
 - **Guard:** SDR cold-call prep stays on /tactics/cold-call-prep/, and how to run the call stays on /tactics/discovery-call/. The new post covers only the gap between "meeting booked" and "meeting starts".
+
+---
+
+## Addendum 4 (2026-11-30): "ICP scoring criteria B2B sales"
+
+**Verdict: ✅ Good fit as a new post, angled as account-level "ICP fit scoring" for outbound. Verify volume; if it's negligible, expand /tactics/icp-sales/ instead.**
+
+- **Nearest posts, and why this is different:**
+  - /tactics/icp-sales/ ("The Ultimate Guide to ICP in Sales") *defines and builds* an ICP (components, 4 steps) and never scores anything.
+  - /tactics/b2b-lead-scoring/ (18 ranking keywords) scores *people*, mostly on behavior and engagement (email, web, social), for marketing automation.
+  - ICP scoring scores *accounts on fit* (firmographic, technographic, situational signals → tiers A/B/C) **before** any engagement exists. That's the list a cold outbound team works from.
+- **Why it fits SalesRoads:**
+  1. It's SalesRoads' actual process: ICP-driven list building, "AI company ICP validation" and "our AI reads every website before we call" on /list-building-services/, plus 14+ sources and suppression. The list-building service has almost no supporting blog content.
+  2. It gives outbound and SDR leaders a practical asset (criteria + weights + tier template), and outbound leaders are SalesRoads' buyers. It links to the SDR, list-building and ABM pages.
+  3. It sits between two existing posts and links them into a sequence: define ICP (icp-sales) → score accounts on fit (new) → score leads on engagement (b2b-lead-scoring). That builds topical depth instead of splitting it.
+- **Keyword:** the phrasing is prompt-style. Check "icp scoring", "icp fit score", "account scoring" and "account fit score" in Semrush and use the strongest as the primary.
+- **Guard:** don't use "lead scoring" in the title or H1, and don't re-explain what an ICP is (link icp-sales). Cover only behavioral/intent scoring as "next step", linking b2b-lead-scoring.
