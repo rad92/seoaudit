@@ -1,0 +1,102 @@
+# SalesRoads: 10 New Blog Post Keywords (No Cannibalization)
+
+**Date:** 2026-11-30
+**Input:** client keyword list (~2,000 topics). It came without search volume or difficulty, so validate volumes in Semrush before briefing.
+**Checked against:** the live sitemap (402 URLs), Semrush rankings (Oct 2026), and the service-page plan in `salesroads-service-pages-review.md`.
+
+**Rules applied**
+1. No keyword a service page should own (appointment setting services, outsourced SDR services, B2B lead generation services, cold calling services, sales outsourcing pricing).
+2. No topic an existing post already targets (scripts, objections, discovery questions, ABM, follow-ups, SDR salary and cost, pricing models: 4 cost/pricing posts exist already).
+3. It must support a money page or an under-supported cluster, and SalesRoads must have something first-hand to say (data, process, case studies, or a stated position).
+4. Excluded from the list: job and salary queries, consumer "how to set up an appointment" queries, city and country modifiers, and "evaluate company X" queries for tools SalesRoads doesn't sell.
+
+---
+
+| # | Target keyword (from the list) | Working title | Supports |
+|---|---|---|---|
+| 1 | ai sales development representative (+ 11x / Artisan AI SDR evaluations, best AI SDR tools) | AI SDR vs Human SDR: What 11x, Artisan and Other AI SDRs Can and Can't Do | /outsourced-sdr-services/ |
+| 2 | sdr outsourcing vs augmentation | SDR Outsourcing vs Staff Augmentation: Which Model Fits Your Team? | /outsourced-sdr-services/ |
+| 3 | trial or pilot programs for outsourced sales teams (+ free trial or pilot program for b2b outsourced sales services) | How to Run a Pilot With an Outsourced SDR Team (and What 12 Weeks Should Prove) | /pricing/, /outsourced-sdr-services/ |
+| 4 | expected roi outsourcing b2b sales mid-market companies (+ measuring workload relief outsourced prospecting sdr team) | How to Measure the ROI of an Outsourced SDR Program | /pricing/, case studies |
+| 5 | speed to lead (generation) | Speed to Lead: Why Response Time Decides Inbound Conversion | /inbound-appointment-setting/ |
+| 6 | how to reactivate old leads and generate found revenue | How to Reactivate Old Leads and Closed-Lost Deals | /account-reactivation/, /lead-generation-services/ |
+| 7 | cold email deliverability | Cold Email Deliverability for B2B Outbound: Domains, Warm-Up and Inbox Placement | /outbound-email-services/ |
+| 8 | b2b cold email gdpr (+ gdpr b2b cold calling, how does gdpr affect b2b sales) | Is B2B Cold Email Legal? GDPR, CAN-SPAM and CASL Explained | /outbound-email-services/, /tactics/cold-calling-laws/ |
+| 9 | how many leads should an sdr generate per week | How Many Meetings Should an SDR Book per Week? Benchmarks by Sales Motion | /outsourced-sdr-services/, /appointment-setting-services/ |
+| 10 | manual dialing challenges sales development (+ parallel dialer case studies sales development, best dialer for cold calling) | Parallel Dialer vs Power Dialer vs Manual Dialing for B2B Cold Calling | /outbound-calling-services/ |
+
+---
+
+## Why each one fits, and how it avoids cannibalization
+
+### 1. AI SDR vs Human SDR
+- **It's the new competitor in the buyer's head.** Companies now weigh AI SDR tools (11x, Artisan) against outsourced human teams. This is the comparison SalesRoads loses if it doesn't publish it.
+- **SalesRoads has a real position:** phone-first, conversation quality, brand protection, a full team around the rep. The post can say when an AI SDR *is* the better choice, which builds trust.
+- **It extends the site's strongest link asset:** /leadership/ai-in-sales/ (146 referring domains) can pass authority here and on to the SDR page.
+- *Guard:* /leadership/ai-and-the-role-of-sdrs/ is about how AI changes the SDR's job (informational). This post is a buyer's evaluation (commercial). Link the two both ways and keep "AI SDR vs human" out of the older post's title.
+
+### 2. SDR Outsourcing vs Staff Augmentation
+- **It's a real decision-stage question** with no answer on the site. /outsourcing/outsourced-sdr-partner-vs-internal-sdr-build/ only compares outsourcing with building in-house.
+- **It explains SalesRoads' model by contrast:** dedicated reps *plus* strategist, coach, data team and dashboard, vs augmentation where you get bodies and manage them yourself.
+- **It feeds the SDR pillar** with a supporting page that links up using the anchor "outsourced SDR services".
+- *Guard:* target "augmentation" terms only. Don't target "outsourced vs in-house".
+
+### 3. Pilot programs for outsourced sales teams
+- **It matches how SalesRoads actually sells:** no long-term contract, cancel anytime, and a recommended 12-week go-to-market lab. Few competitors can say that, so it's a differentiator in content form.
+- **It reaches buyers at the moment of risk:** "how do I test an agency without committing?" is the last question before signing.
+- **It gives a reason to define success metrics** (meetings held, show rate, SQL→opportunity) and link to the pricing page.
+- *Guard:* /outsourcing/outbound-sales-program-expectation/ describes *SalesRoads'* weeks 1–12. This post is the vendor-neutral buyer's guide to structuring and judging *any* pilot. Link to the expectation post as "what our pilot looks like".
+
+### 4. ROI of an outsourced SDR program
+- **It closes the loop on four cost posts:** the site explains costs at length but never how to measure the return (pipeline per dollar, cost per qualified meeting, CAC, payback).
+- **It has proprietary proof:** Paylocity 600% ROI, Unishippers 20% lower cost per appointment than its internal team, AchieveIt $540K ARR from 18 deals.
+- **CFO and VP Sales readers** are the people who approve SalesRoads contracts.
+- *Guard:* no pricing tables and no "how much does it cost" targeting. Those belong to /outsourcing/sales-outsourcing-pricing/ and /pricing/. Link to them for the cost input only.
+
+### 5. Speed to lead
+- **The inbound appointment-setting add-on has no supporting content**, so this gives it a topical feeder.
+- **There's proof:** the Protecht inbound case (520 / 287 on the service page) and SalesRoads' "every inbound call and web lead gets an immediate response" promise.
+- **It reaches marketing and RevOps leaders,** a second buyer persona the blog mostly ignores.
+- *Guard:* /tactics/sdr-meaning-in-sales/ already covers "inbound vs outbound SDR", so don't target "inbound SDR". Own "speed to lead" and response-time benchmarks.
+
+### 6. Reactivating old leads and closed-lost deals
+- **It supports two money pages:** Account Reactivation (add-on) and the "re-engagement" use case on the lead-gen page, the site's #2 traffic URL.
+- **The data is first-party:** CSC/The Company Corporation (6,250+ units, $1.5M goal) and the reactivation methodology (segment → consultative outreach → qualify).
+- **"Found revenue" fits the budget conversation** for buyers who aren't ready to fund net-new outbound yet.
+- *Guard:* /tactics/b2b-lead-nurturing/ covers ongoing nurture. This is about dormant and closed-lost records. Link to the nurture post, and keep "nurturing" out of the title.
+
+### 7. Cold email deliverability
+- **The email service page is the weakest on the site** (about 190 words of its own copy, grade D) and has no supporting cluster.
+- **SalesRoads runs the infrastructure:** multiple sending domains and mailboxes, warm-up, reputation monitoring, which gives it credible first-hand expertise.
+- **The topic gets technical, high-intent readers** (RevOps, sales ops) who need it fixed, and supports the "outsourcing outbound email" decision.
+- *Guard:* the existing email posts are templates and sequences (/tactics/b2b-sales-email-templates/, /tactics/appointment-setting-emails/, /tactics/b2b-email-drip-campaign/). Keep this one about infrastructure, with no templates.
+
+### 8. Is B2B cold email legal? (GDPR, CAN-SPAM, CASL)
+- **It fills a trust gap** flagged in the service-page review: no page mentions compliance, and enterprise buyers ask about it.
+- **It's relevant to how SalesRoads operates:** it runs email and calls internationally (the quote form offers EU, Canada and APAC calling).
+- **It pairs with the existing post** /tactics/cold-calling-laws/ (US phone/TCPA) to form a compliance mini-cluster.
+- *Guard:* keep TCPA/phone out of the headings. That stays with cold-calling-laws. (Also fix the "Add Your Heading Text Here" H2 on that post.)
+
+### 9. How many meetings should an SDR book per week?
+- **SalesRoads has benchmark data most blogs don't:** Agility 4 appointments per week per SDR, Bid Retriever 3.5+ per calling day, Copperweld 2+ opportunities per SDR per day, BioDigital 22.8% conversation-to-meeting.
+- **It answers the question buyers use to judge vendor proposals** ("is 8 meetings a month good?"), and links naturally to the SDR and appointment-setting pages.
+- **Original numbers in a table** make it citable, a good link-earning format like the AI-in-sales post.
+- *Guard:* /leadership/sdr-metrics/ defines KPIs. This post gives benchmark *numbers by motion* (SMB vs enterprise, phone vs email). Link sdr-metrics → here for "benchmarks".
+
+### 10. Parallel vs power vs manual dialing
+- **It's a live 2025–26 debate in sales development** (parallel dialers like Orum and Nooks), and SalesRoads, as a phone-first shop, is a credible voice.
+- **It lets SalesRoads argue its quality-over-volume position** (one-to-one conversations protect the brand) with honest trade-offs. That gives the calling service page needed support.
+- **It reaches SDR leaders evaluating tools,** who are often also weighing whether to outsource calling.
+- *Guard:* no cold calling scripts, tips or statistics (all covered). Target dialer terms only.
+
+---
+
+## Runners-up
+- **Cold email benchmarks** ("average cold email reply rate"): strong original-data angle (dashboard: 3.78% reply, 16.75% positive), but publish it after #7 so the two email posts don't compete for the same week's attention.
+- **Sales development leader challenges** ("sales development leader pain points"): good persona content, but lower differentiation.
+- **Questions to ask a sales outsourcing company before signing a contract:** strong intent, but /outsourcing/b2b-sales-outsourcing/ already has "What to look for in a reliable sales outsourcing company". **Expand that section instead of writing a new post.**
+
+## Before writing
+- Pull volume and difficulty in Semrush for each target and its variants, and check that no other SalesRoads URL already gets impressions for it (GSC → Performance → Queries).
+- Each post links up to its service page with a descriptive anchor, and the service page links back down from its "Related" module (template module #12 in the service-page review).
+- Fix the sitewide blog-template bug first: **every post** has an empty "Add Your Heading Text Here" H2.
