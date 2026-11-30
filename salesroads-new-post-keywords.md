@@ -117,3 +117,24 @@
 - **Remove "abm lead generation services"** from the targets. That's service intent and belongs to the ABM data page (or to list building if those pages merge, as proposed in the service-pages review).
 - **Why the refresh fits:** (1) an aged URL that already matches the keyword ranks faster than a new one, and consolidates the signals instead of splitting them; (2) SalesRoads can own the account-based *outbound* angle (buying-committee mapping, multithreading by phone, manually verified ABM data) rather than generic ABM marketing; (3) it links the ABM cluster together: strategies post (the strongest ABM page, 102 keywords) ↔ ABM lead generation ↔ data/list-building service.
 - Also fix "in 2025" in the /tactics/account-based-marketing-strategies/ title.
+
+---
+
+## Addendum 2 (2026-11-30): eight more client-proposed topics
+
+| Keyword | Verdict | Reason |
+|---|---|---|
+| How often to publish content for lead generation | ❌ Skip | Content-ops question for marketers, not SalesRoads' buyer; no first-hand expertise (SalesRoads isn't a content agency); dilutes the outbound/SDR topical focus |
+| How to generate leads with content marketing | ❌ Skip | Already a section in /tactics/organic-lead-generation/ ("Leveraging Content Marketing for B2B Organic Lead Generation"); off-core; HubSpot and Semrush own this SERP |
+| Creative content marketing strategies for lead generation | ❌ Skip | Same as above; commodity listicle with no SalesRoads angle |
+| How to measure content impact on lead generation | ❌ Skip | Marketing-attribution topic; /tactics/organic-lead-generation/ already has an "Analyzing and Optimizing" section |
+| Digital vs offline: best B2B sales channels | ❌ Skip (or fold into an update) | Overlaps /tactics/omnichannel-lead-generation/, /tactics/multichannel-cold-outreach/, /tactics/digital-sales-development/ and /tactics/outbound-vs-inbound-sales/; very long-tail; better as a refresh of the omnichannel post |
+| B2B lead generation outsourcing | ❌ Do not write: direct cannibalization | 4 URLs already target it: /lead-generation-services/ (money page, 21% of site traffic), /outsourcing/outsourced-lead-generation/, /outsourcing/outsource-lead-generation/, /outsourcing/lead-generation-services/. Consolidate those instead (audit §1.4) |
+| How to start B2B sales | ❌ Skip | The SERP is career-starter guides ("No experience? How to start your B2B sales journey") and "what is B2B sales" definitions. Career intent is off-ICP, and the definition intent is already served by /tactics/meaning-of-b2b-sales/ (42 ranking keywords) |
+| Challenges in B2B sales | ✅ Write it | See below |
+
+### "Challenges in B2B sales": why it fits
+- **The SERP matches SalesRoads' strengths.** The top results (ZoomInfo, DealHub, Salesforce) list bad data, decision-makers you can't reach, long cycles, outbound that gets no replies, and sales/marketing misalignment. Those are the problems SalesRoads' list building, phone-first SDRs and C-level appointment setting address.
+- **It speaks to the buyer:** VPs of Sales and founders diagnosing why pipeline is short, the step before they look for outsourcing.
+- **It has proof to anchor each challenge:** reaching decision-makers (AchieveIt: 937 meetings with local government), data quality (98% accuracy, 14+ sources), cost of outbound (Unishippers: 20% lower cost per appointment). It can also link to the C-level, list-building and SDR pages.
+- **Guard:** /tactics/lead-generation-challenges/ covers lead-gen-specific challenges. Keep this one about the sales *organization* (cycle length, buying committees, rep ramp and turnover, pipeline coverage) and link lead-gen challenges for the top-of-funnel part. Be honest about which challenges outsourcing doesn't fix (pricing, product fit).
