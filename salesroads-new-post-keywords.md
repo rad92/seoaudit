@@ -100,3 +100,20 @@
 - Pull volume and difficulty in Semrush for each target and its variants, and check that no other SalesRoads URL already gets impressions for it (GSC → Performance → Queries).
 - Each post links up to its service page with a descriptive anchor, and the service page links back down from its "Related" module (template module #12 in the service-page review).
 - Fix the sitewide blog-template bug first: **every post** has an empty "Add Your Heading Text Here" H2.
+
+---
+
+## Addendum (2026-11-30): two client-proposed topics checked
+
+### "How to use LinkedIn Sales Navigator to generate leads": ✅ new post, with conditions
+- **No existing URL targets "Sales Navigator".** Nearest posts: /tactics/social-selling-on-linkedin/ (social selling, mentions Sales Navigator 4×) and /tactics/linkedin-appointment-setting/ (LinkedIn appointment setting, 1 ranking keyword). Neither ranks meaningfully, so the risk to existing traffic is low.
+- **The angle has to match SalesRoads' methodology:** /methodology says LinkedIn is used "for research and validation only" and calls connect-and-pitch spammy. Teach Sales Navigator as a **research and list-building tool** (filters, account lists, Boolean, buyer-intent and job-change alerts, then verify and hand off to phone and email). Cover InMail only briefly, with SalesRoads' stance.
+- **Why it fits:** (1) it turns SalesRoads' "Identify → Verify" step into a tutorial and a point of view competitors don't take; (2) it feeds the list-building service and /outsourcing/how-salesroads-builds-prospect-list/ (14+ sources, 98% accuracy), a cluster with almost no supporting content; (3) its readers (founders and SDR managers prospecting themselves) are exactly who outsources next, so the CTA is "or let our research team build it".
+- **Guard:** keep "Sales Navigator" out of the social-selling and LinkedIn appointment-setting titles. The secondary keywords are rewordings of one query, so one page covers them all.
+
+### "ABM lead generation": ❌ not a new post; refresh the existing URL
+- **/tactics/abm-lead-generation/ already targets it** ("Account-based Marketing Lead Generation: How Salespeople can Implement and Segment ABM Strategies"). A new post would compete with it head-on. The site already has 5 ABM URLs (strategies, scaling, outsourcing partner, best agencies, lead generation) plus the /account-based-marketing-data/ service page.
+- **The existing post is thin** (4 H2s) and isn't among Semrush's top-100 traffic pages, so it's a refresh candidate. Keep the URL and retitle to e.g. "ABM Lead Generation: How to Generate Pipeline From Target Accounts".
+- **Remove "abm lead generation services"** from the targets. That's service intent and belongs to the ABM data page (or to list building if those pages merge, as proposed in the service-pages review).
+- **Why the refresh fits:** (1) an aged URL that already matches the keyword ranks faster than a new one, and consolidates the signals instead of splitting them; (2) SalesRoads can own the account-based *outbound* angle (buying-committee mapping, multithreading by phone, manually verified ABM data) rather than generic ABM marketing; (3) it links the ABM cluster together: strategies post (the strongest ABM page, 102 keywords) ↔ ABM lead generation ↔ data/list-building service.
+- Also fix "in 2025" in the /tactics/account-based-marketing-strategies/ title.
