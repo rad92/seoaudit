@@ -1,6 +1,7 @@
 <?php
 /**
- * SalesRoads: fix Rank Math structured data (Organization, WebSite, founder, page schema).
+ * SalesRoads: fix Rank Math structured data (Organization, WebSite, founder, page schema,
+ * and Service schema on the 9 service pages).
  *
  * Recommended over pasting a separate JSON-LD block, because it edits the markup Rank Math
  * already outputs instead of adding a second copy.
@@ -188,6 +189,326 @@ add_filter( 'rank_math/json_ld', function ( $data, $jsonld ) {
 			if ( in_array( 'Person', $types, true ) && ( $entity['@id'] ?? '' ) !== $person_id ) {
 				unset( $data[ $key ] );
 			}
+		}
+	}
+
+	// ---- 6. Service schema on each service page ------------------------------------------
+	// One Service block per page, keyed by URL path. Edit descriptions or prices here.
+	$services = json_decode( <<<'SALESROADS_SERVICES'
+{
+ "/outsourced-sdr-services/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/outsourced-sdr-services/#service",
+  "name": "Outsourced SDR Services",
+  "alternateName": "SDR as a Service",
+  "serviceType": "Outsourced sales development",
+  "description": "Dedicated, US-based SDR teams that run outbound calling and email for B2B companies, backed by a client strategist, SDR performance coach, optimization specialist and research and data team. Launches in 15 business days.",
+  "url": "https://salesroads.com/outsourced-sdr-services/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "offers": {
+   "@type": "Offer",
+   "url": "https://salesroads.com/pricing/",
+   "priceCurrency": "USD",
+   "price": "11950",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "11950",
+    "priceCurrency": "USD",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 4,
+     "unitCode": "WEE",
+     "unitText": "weeks"
+    }
+   },
+   "description": "Starting price: one dedicated SDR plus the full support team, per 4-week engagement. No long-term contract."
+  }
+ },
+ "/appointment-setting-services/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/appointment-setting-services/#service",
+  "name": "B2B Appointment Setting Services",
+  "serviceType": "B2B appointment setting",
+  "description": "Experienced SDRs reach decision-makers by phone and email, confirm budget, authority, need and timeline, and book qualified sales meetings directly on your calendar.",
+  "url": "https://salesroads.com/appointment-setting-services/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "offers": {
+   "@type": "Offer",
+   "url": "https://salesroads.com/pricing/",
+   "priceCurrency": "USD",
+   "price": "11950",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "11950",
+    "priceCurrency": "USD",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 4,
+     "unitCode": "WEE",
+     "unitText": "weeks"
+    }
+   },
+   "description": "Starting price: one dedicated SDR plus the full support team, per 4-week engagement. No long-term contract."
+  },
+  "isRelatedTo": {
+   "@id": "https://salesroads.com/outsourced-sdr-services/#service"
+  }
+ },
+ "/lead-generation-services/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/lead-generation-services/#service",
+  "name": "B2B Lead Generation Services",
+  "alternateName": "Market Research Lead Generation",
+  "serviceType": "B2B lead generation",
+  "description": "Market research lead generation: discovery-led calls that uncover each account's priorities, pain points and decision-makers, then secure a follow-up with your team. Delivers researched, phone-verified B2B leads.",
+  "url": "https://salesroads.com/lead-generation-services/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "offers": {
+   "@type": "Offer",
+   "url": "https://salesroads.com/pricing/",
+   "priceCurrency": "USD",
+   "price": "11950",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "11950",
+    "priceCurrency": "USD",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 4,
+     "unitCode": "WEE",
+     "unitText": "weeks"
+    }
+   },
+   "description": "Starting price: one dedicated SDR plus the full support team, per 4-week engagement. No long-term contract."
+  },
+  "isRelatedTo": {
+   "@id": "https://salesroads.com/outsourced-sdr-services/#service"
+  }
+ },
+ "/outbound-calling-services/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/outbound-calling-services/#service",
+  "name": "B2B Cold Calling Services",
+  "alternateName": "Outbound Calling Services",
+  "serviceType": "Outbound calling",
+  "description": "Outbound cold calling by experienced US-based SDRs who reach decision-makers, handle objections and book meetings. Included as a core channel in every SalesRoads program.",
+  "url": "https://salesroads.com/outbound-calling-services/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "isRelatedTo": {
+   "@id": "https://salesroads.com/outsourced-sdr-services/#service"
+  }
+ },
+ "/outbound-email-services/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/outbound-email-services/#service",
+  "name": "Outbound Email Services",
+  "serviceType": "Outbound email prospecting",
+  "description": "Personalized B2B cold email sequences run by SDRs, with multiple sending domains and warmed mailboxes for inbox placement. Included as a core channel in every SalesRoads program.",
+  "url": "https://salesroads.com/outbound-email-services/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "isRelatedTo": {
+   "@id": "https://salesroads.com/outsourced-sdr-services/#service"
+  }
+ },
+ "/list-building-services/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/list-building-services/#service",
+  "name": "B2B List Building Services",
+  "serviceType": "B2B list building",
+  "description": "Targeted B2B prospect lists built from 14+ data sources, AI-checked against your ideal customer profile, suppressed against your CRM and verified for accuracy before outreach begins.",
+  "url": "https://salesroads.com/list-building-services/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "isRelatedTo": {
+   "@id": "https://salesroads.com/outsourced-sdr-services/#service"
+  }
+ },
+ "/account-based-marketing-data/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/account-based-marketing-data/#service",
+  "name": "ABM Data for Account-Based Marketing",
+  "serviceType": "Account-based marketing data",
+  "description": "Manually verified B2B account and contact data for account-based marketing campaigns, including target accounts, buying committees and LinkedIn-matched contacts.",
+  "url": "https://salesroads.com/account-based-marketing-data/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "isRelatedTo": {
+   "@id": "https://salesroads.com/list-building-services/#service"
+  }
+ },
+ "/inbound-appointment-setting/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/inbound-appointment-setting/#service",
+  "name": "Inbound Appointment Setting",
+  "serviceType": "Inbound lead response and appointment setting",
+  "description": "Dedicated inbound SDRs respond to every inbound call and web lead immediately, qualify it and book meetings for your account executives. Available as an add-on to an outbound program.",
+  "url": "https://salesroads.com/inbound-appointment-setting/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "isRelatedTo": {
+   "@id": "https://salesroads.com/outsourced-sdr-services/#service"
+  }
+ },
+ "/account-reactivation/": {
+  "@type": "Service",
+  "@id": "https://salesroads.com/account-reactivation/#service",
+  "name": "Account Reactivation",
+  "serviceType": "Account reactivation",
+  "description": "Consultative, discovery-led outreach to dormant and underleveraged accounts in your customer base, handing qualified expansion opportunities to your account executives. Available as an add-on.",
+  "url": "https://salesroads.com/account-reactivation/",
+  "provider": {
+   "@id": "https://salesroads.com/#organization"
+  },
+  "areaServed": [
+   {
+    "@type": "Country",
+    "name": "United States"
+   },
+   {
+    "@type": "Country",
+    "name": "Canada"
+   }
+  ],
+  "audience": {
+   "@type": "BusinessAudience",
+   "audienceType": "B2B companies"
+  },
+  "isRelatedTo": {
+   "@id": "https://salesroads.com/outsourced-sdr-services/#service"
+  }
+ }
+}
+SALESROADS_SERVICES
+	, true );
+	if ( is_page() && is_array( $services ) ) {
+		$path = trailingslashit( (string) wp_parse_url( get_permalink(), PHP_URL_PATH ) );
+		if ( isset( $services[ $path ] ) ) {
+			$data['salesroads_service'] = $services[ $path ];
 		}
 	}
 
