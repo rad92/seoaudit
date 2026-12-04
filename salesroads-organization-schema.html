@@ -1,0 +1,122 @@
+<!--
+  SalesRoads: Organization + Founder + WebSite structured data (JSON-LD)
+
+  HOW TO USE
+  1. Replace every {{PLACEHOLDER}} below. Keep the quotes around text values.
+     If you don't have a value, delete the whole line (and the comma before it if it becomes the last item).
+  2. Use EITHER this block OR the Rank Math filter (salesroads-schema-rankmath-filter.php), not both.
+     If you paste this block while Rank Math still outputs its own Organization, Google sees two
+     versions. The @id values below match Rank Math's, so they merge, but conflicting values
+     (e.g. the old tagline name) can still win.
+  3. Validate at https://search.google.com/test/rich-results and https://validator.schema.org/
+
+  PLACEHOLDERS
+  {{LEGAL_NAME}}         Registered company name. Privacy policy says "Homebase-USA"; Florida registry says "HOME BASE USA LLC". Confirm with the client.
+  {{LOGO_URL}}           Square logo, at least 112x112 px. Current: https://salesroads.com/wp-content/uploads/2021/12/Untitled-Project-38.png (723x723)
+  {{LOGO_WIDTH}}         Logo width in px, as a number without quotes (current logo: 723)
+  {{LOGO_HEIGHT}}        Logo height in px, as a number without quotes (current logo: 723)
+  {{EMPLOYEES_MIN}}      Headcount range low end, number without quotes (LinkedIn says 51)
+  {{EMPLOYEES_MAX}}      Headcount range high end, number without quotes (LinkedIn says 200)
+  {{SALES_EMAIL}}        Public sales email, if there is one (none is published on the site today)
+  {{G2_URL}}             e.g. https://www.g2.com/products/salesroads/reviews
+  {{X_TWITTER_URL}}      Official X/Twitter profile, if any (none is linked from the site today)
+  {{FACEBOOK_URL}}       Official Facebook page, if any (none is linked from the site today)
+  {{FOUNDER_HEADSHOT_URL}} Photo of David Kreiger hosted on salesroads.com
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://salesroads.com/#organization",
+      "name": "SalesRoads",
+      "legalName": "{{LEGAL_NAME}}",
+      "alternateName": ["Sales Roads", "Home-Base USA"],
+      "url": "https://salesroads.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://salesroads.com/#logo",
+        "url": "{{LOGO_URL}}",
+        "contentUrl": "{{LOGO_URL}}",
+        "width": {{LOGO_WIDTH}},
+        "height": {{LOGO_HEIGHT}},
+        "caption": "SalesRoads logo"
+      },
+      "image": { "@id": "https://salesroads.com/#logo" },
+      "description": "SalesRoads is a B2B sales outsourcing company that builds dedicated, US-based SDR teams for appointment setting, lead generation, and outbound calling and email. Founded in 2007 and headquartered in Boca Raton, Florida.",
+      "slogan": "We'll build your dream pipeline. You focus on closing it.",
+      "foundingDate": "2007",
+      "founder": { "@id": "https://salesroads.com/#david-kreiger" },
+      "numberOfEmployees": {
+        "@type": "QuantitativeValue",
+        "minValue": {{EMPLOYEES_MIN}},
+        "maxValue": {{EMPLOYEES_MAX}}
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "10055 Yamato Road, Suite 512",
+        "addressLocality": "Boca Raton",
+        "addressRegion": "FL",
+        "postalCode": "33498",
+        "addressCountry": "US"
+      },
+      "telephone": "+1-800-836-4033",
+      "email": "{{SALES_EMAIL}}",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "sales",
+        "telephone": "+1-800-836-4033",
+        "email": "{{SALES_EMAIL}}",
+        "url": "https://salesroads.com/request-a-quote/",
+        "areaServed": ["US", "CA"],
+        "availableLanguage": "English"
+      },
+      "areaServed": ["US", "CA"],
+      "knowsAbout": [
+        "Outsourced sales development",
+        "B2B appointment setting",
+        "B2B lead generation",
+        "Cold calling",
+        "Outbound email prospecting",
+        "B2B list building"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/company/salesroads/",
+        "https://www.youtube.com/@salesroads1271",
+        "https://clutch.co/profile/salesroads",
+        "{{G2_URL}}",
+        "https://www.crunchbase.com/organization/salesroads",
+        "https://www.inc.com/profile/salesroads",
+        "{{X_TWITTER_URL}}",
+        "{{FACEBOOK_URL}}"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://salesroads.com/#david-kreiger",
+      "name": "David Kreiger",
+      "jobTitle": "Founder & President",
+      "image": "{{FOUNDER_HEADSHOT_URL}}",
+      "url": "https://salesroads.com/about-us/",
+      "worksFor": { "@id": "https://salesroads.com/#organization" },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "The Wharton School of the University of Pennsylvania"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/davidkreiger/",
+        "https://www.entrepreneur.com/author/david-kreiger"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://salesroads.com/#website",
+      "url": "https://salesroads.com/",
+      "name": "SalesRoads",
+      "publisher": { "@id": "https://salesroads.com/#organization" },
+      "inLanguage": "en-US"
+    }
+  ]
+}
+</script>
