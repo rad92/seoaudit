@@ -1,0 +1,14 @@
+﻿Issue,URL,Current H1(s),Fix,Priority
+Missing H1,https://salesroads.com/request-a-quote/,(none),Add H1: 'Request a Quote',High
+Missing H1,https://salesroads.com/all-industry-pages/,(none),Add H1: 'Industries We Serve' (and rename URL to /industries/ with a 301),High
+Missing H1,https://salesroads.com/communication-opt-in-settings/,(none),None needed: page is being noindexed,Skip
+Multiple H1s (2),https://salesroads.com/lead-generation-services/,B2B Lead Generation That Drives Results || Outsourced Lead Generation Services That Drive Results,"Keep one H1: 'B2B Lead Generation Services'; change the other to H2 (21% of organic traffic: change once, then monitor)",High
+Multiple H1s (2),https://salesroads.com/outbound-calling-services/,Outbound Calling Services || B2B Cold Calling Services,Keep 'B2B Cold Calling Services' as H1; make 'Outbound Calling Services' a label/eyebrow (<p>),High
+"Multiple H1s (2, identical)",https://salesroads.com/outbound-email-services/,Outbound Email Services || Outbound Email Services,Delete the duplicate; keep one H1 'Outbound Email Services',High
+Multiple H1s (2),https://salesroads.com/inbound-appointment-setting/,Inbound Appointment Setting || Stop Letting Ready Buyers Slip Through the Cracks,Keep 'Inbound Appointment Setting' as H1; make the second an H2,Medium
+Multiple H1s (2),https://salesroads.com/account-reactivation/,Account Reactivation || You're Sitting on Untapped Revenue in Your Client Base,Keep 'Account Reactivation' as H1 (or 'Account Reactivation Services'); make the second an H2,Medium
+"Multiple H1s (2, identical)",https://salesroads.com/sales-feud/,Sales Feud || Sales Feud,Delete the duplicate; keep one H1,Medium
+Multiple H1s (2),https://salesroads.com/tactics/setting-sales-appointments/,Expert Sales Tips for Setting Appointments over the Phone || Tips for Setting Appointments Over the Phone,Keep the first as H1; change the second (inside the article body) to H2,Medium
+Multiple H1s (3),https://salesroads.com/request-received/,Request Received || Your request has been received... || Learn more about SalesRoads,Low priority: page is being noindexed. Keep 'Request Received' as H1 if tidying,Low
+Multiple H1s (2),https://salesroads.com/healthcare-industry-landing-page/,"From IDNs to private practices, we know who holds the budget... || We've helped these companies reach their sales goals in healthcare industry",Low priority: being noindexed. Make the client-logos heading an H2,Low
+Multiple H1s (2),https://salesroads.com/manufacturing-industry-landing-page/,"From the plant to procurement, our SDRs speak the language of manufacturing. || We've helped these companies reach their sales goals in manufacturing industry",Low priority: being noindexed. Make the client-logos heading an H2,Low
