@@ -1,0 +1,10 @@
+# Google credentials: never commit these
+service-account.json
+client_secret*.json
+token.json
+*.json
+# Your client workbook (generated with --init)
+clients.xlsx
+~$*.xlsx
+__pycache__/
+.venv/
