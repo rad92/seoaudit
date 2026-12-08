@@ -104,7 +104,7 @@ Your Google account needs access to the property in Search Console. Any permissi
 2. The first time, Google asks for permission:
    1. **Authorization required → Continue** → choose your Google account.
    2. You'll see **"Google hasn't verified this app"**. That's expected, because the app is your own script. Click **Advanced → Go to Index Checker (unsafe)**.
-   3. Review the permissions and click **Allow**. The script asks to read Search Console, edit this spreadsheet, fetch sitemaps and run on a schedule.
+   3. Review the permissions and click **Allow**. The script asks to view and manage Search Console data (to check URLs and submit sitemaps), edit this spreadsheet, fetch sitemaps and run on a schedule.
 3. **Click Index Checker → ▶ Check all clients again.** The first click only grants permission.
 
 Progress messages appear in the bottom-right corner.
@@ -119,6 +119,8 @@ Progress messages appear in the bottom-right corner.
 | ▶ Check this tab only | The same, for just the tab you're on |
 | ↻ Re-check everything | Ignores B3 and checks every URL again |
 | Refresh URL lists only | Updates URLs from the sitemaps without checking with Google |
+| ⇪ Resubmit sitemap: this tab | Submits this client's sitemap(s) to Google again and records the date ([details](#resubmitting-sitemaps)) |
+| ⇪ Resubmit sitemaps: all clients | The same, for every client tab |
 | + Add client tab | Creates a new client tab, ready to fill in |
 | Schedule weekly run | Runs automatically every Monday between 7 and 8am |
 | ■ Stop a run in progress | Cancels a run. Results already saved stay in the sheet |
@@ -154,6 +156,32 @@ Use **Data → Create a filter**, or the filter icons already on the header row,
 
 ---
 
+## Resubmitting sitemaps
+
+When the checker finds pages that aren't indexed, use **Index Checker → ⇪ Resubmit sitemap: this tab**. You can also use **all clients** to do every tab at once. This submits the sitemap(s) in B1 to Search Console through the API. It's the same as clicking *Submit* in Search Console's **Sitemaps** report, and it prompts Google to read the sitemap again.
+
+**Where the date is recorded**
+- **Row 4 of the client tab:** *Sitemap last submitted*, with the date in B4 and the result in C4.
+- **Summary tab:** a **Sitemap Submitted** column for each client.
+- **`_Sitemap log` tab:** a history of every submission (date, client, property, sitemap, result). It's created automatically the first time you submit.
+
+**Good to know**
+- **Permission:** your Google account needs **Full** or **Owner** permission on the property. Restricted users can check index status but can't submit sitemaps.
+- **It's a nudge, not a guarantee:** Google re-reads the sitemap, but it still decides which pages to index. Pages that are already in the sitemap and still *Crawled/Discovered – currently not indexed* usually need content or internal-link improvements too.
+- **For your most important pages,** you can still click **GSC Link** in that row → **Request indexing** in Search Console by hand. That's about 10 per property per day.
+
+**Updating from an earlier version?**
+1. Replace `Code.gs` with the new version and save.
+2. In `appsscript.json`, change `webmasters.readonly` to `webmasters` and save. Or paste this single line in place of everything in the file:
+   ```
+   {"timeZone":"America/New_York","dependencies":{},"exceptionLogging":"STACKDRIVER","runtimeVersion":"V8","oauthScopes":["https://www.googleapis.com/auth/spreadsheets","https://www.googleapis.com/auth/script.container.ui","https://www.googleapis.com/auth/script.external_request","https://www.googleapis.com/auth/script.scriptapp","https://www.googleapis.com/auth/webmasters"]}
+   ```
+3. Reload the sheet and use the new menu item. Google asks for permission once more, now to *"View and manage Search Console data"*. Click **Allow**.
+
+Existing client tabs get row 4 filled in automatically the first time you submit.
+
+---
+
 ## Limits
 
 - **2,000 URL checks per property per day** (Google's limit). For a bigger site, run it on several days in a row and it continues with the URLs that haven't been checked yet. When the quota runs out, the Summary note says so.
@@ -172,4 +200,6 @@ Use **Data → Create a filter**, or the filter icons already on the header row,
 | No **Index Checker** menu | Reload the sheet and wait a few seconds. Check that `Code.gs` is saved in Extensions → Apps Script |
 | *"Exceeded maximum execution time"* in the Apps Script log | Harmless. The run continues automatically a minute later |
 | The weekly run stopped working | Open the sheet and run **Check all clients** once by hand. If Google asks you to sign in again, do so. If this keeps happening every week, the consent screen is still in Testing mode (Step 3b, point 5) |
+| *"Missing permission: ... change webmasters.readonly to webmasters"* (row 4) | Update `appsscript.json` as in [Resubmitting sitemaps](#resubmitting-sitemaps), save, reload the sheet and approve again |
+| *"needs Full or Owner permission ... to submit sitemaps"* (row 4) | Ask the property owner to raise your Search Console permission to Full |
 | Want to see what happened | Apps Script → **Executions** (list icon on the left) shows every run and any errors |

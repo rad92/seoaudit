@@ -39,6 +39,9 @@ const WIDTHS = {
 };
 const COLORS = { green: '#C6EFCE', yellow: '#FFEB9C', red: '#FFC7CE', grey: '#EDEDED', header: '#1F4E78', config: '#DDEBF7' };
 const STATE_KEY = 'INDEX_CHECKER_RUN';
+const LAST_SUMMARY_KEY = 'INDEX_CHECKER_LAST_SUMMARY';
+const SITEMAP_LOG = '_Sitemap log';
+const SITEMAP_API = 'https://searchconsole.googleapis.com/webmasters/v3/sites/';
 
 
 // ───────────────────────────── Menu ─────────────────────────────
@@ -49,6 +52,9 @@ function onOpen() {
     .addItem('▶ Check this tab only', 'checkCurrentTab')
     .addItem('↻ Re-check everything (ignore B3)', 'forceCheckAll')
     .addItem('Refresh URL lists only (no Google check)', 'refreshSitemapsOnly')
+    .addSeparator()
+    .addItem('⇪ Resubmit sitemap: this tab', 'submitSitemapCurrentTab')
+    .addItem('⇪ Resubmit sitemaps: all clients', 'submitSitemapsAll')
     .addSeparator()
     .addItem('+ Add client tab', 'addClientTab')
     .addSeparator()
@@ -167,6 +173,8 @@ function continueRun() {
     }
 
     writeSummary_(ss, state);
+    PropertiesService.getDocumentProperties().setProperty(LAST_SUMMARY_KEY,
+      JSON.stringify({ notes: state.notes, queue: state.queue }));
     PropertiesService.getDocumentProperties().deleteProperty(STATE_KEY);
     if (state.fatal) {
       alert_('Index Checker stopped', state.fatal);
@@ -196,7 +204,9 @@ function processSheet_(sh, state, t0) {
   // 1. Refresh the URL list from the sitemap (once per run)
   if (!state.sitemapDone[name]) {
     try {
-      rows = mergeRows_(rows, collectUrls_(sitemapCell));
+      const found = collectUrls_(sitemapCell);
+      rows = mergeRows_(rows, found.urls);
+      if (found.errors.length) state.notes[name] = 'Some sitemaps could not be read: ' + found.errors.join('; ');
     } catch (e) {
       state.notes[name] = 'Sitemap error: ' + e.message;
     }
@@ -211,10 +221,8 @@ function processSheet_(sh, state, t0) {
     state.notes[name] = 'No GSC property in B2';
     return true;
   }
-  if (!/^sc-domain:/i.test(prop) && !/^https?:\/\//i.test(prop)) {
-    state.notes[name] = 'B2 "' + prop + '" is not a valid property. Use sc-domain:' +
-      prop.replace(/^www\./i, '') + '  (Domain property) or  https://' + prop + '/  (URL-prefix property), ' +
-      'exactly as shown in Search Console.';
+  if (propertyError_(prop)) {
+    state.notes[name] = propertyError_(prop);
     return true;
   }
 
@@ -294,6 +302,13 @@ function processSheet_(sh, state, t0) {
   return true;
 }
 
+function propertyError_(prop) {
+  if (/^sc-domain:/i.test(prop) || /^https?:\/\//i.test(prop)) return null;
+  return 'B2 "' + prop + '" is not a valid property. Use sc-domain:' +
+    prop.replace(/^www\./i, '') + '  (Domain property) or  https://' + prop + '/  (URL-prefix property), ' +
+    'exactly as shown in Search Console.';
+}
+
 function parseResult_(json) {
   const ir = json.inspectionResult || {};
   const s = ir.indexStatusResult || {};
@@ -328,10 +343,14 @@ function errorMessage_(resp) {
 // ───────────────────────────── Sitemaps ─────────────────────────────
 function collectUrls_(cell) {
   const sitemaps = cell.split(/[\s,]+/).filter(s => /^https?:\/\//i.test(s));
-  const seen = {};
+  const seen = {}, errors = [];
   let urls = [];
-  sitemaps.forEach(sm => { urls = urls.concat(fetchSitemap_(sm, seen, 0)); });
-  return Array.from(new Set(urls));
+  sitemaps.forEach(sm => {
+    try { urls = urls.concat(fetchSitemap_(sm, seen, 0)); }
+    catch (e) { errors.push(e.message); }
+  });
+  if (errors.length === sitemaps.length) throw new Error(errors.join('; '));
+  return { urls: Array.from(new Set(urls)), errors: errors };
 }
 
 function fetchSitemap_(url, seen, depth) {
@@ -452,6 +471,15 @@ function writeConfigBlock_(sh) {
   sh.getRange(1, 1, 3, 1).setFontWeight('bold').setBackground(COLORS.config);
   sh.getRange(1, 2, 3, 1).setBackground(COLORS.config);
   sh.getRange(1, 3, 3, 1).setFontStyle('italic').setFontColor('#808080');
+  writeSubmitRow_(sh, '', 'Filled in when you use Index Checker → Resubmit sitemap');
+}
+
+/** Row 4: when the sitemap was last submitted to Google, and the result. */
+function writeSubmitRow_(sh, date, result) {
+  sh.getRange(4, 1, 1, 3).setValues([['Sitemap last submitted', date, result]]);
+  sh.getRange(4, 1).setFontWeight('bold').setBackground(COLORS.config);
+  sh.getRange(4, 2).setBackground(COLORS.config).setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange(4, 3).setFontStyle('italic').setFontColor('#808080');
 }
 
 /** Header style, column widths, filter and colour rules. */
@@ -490,8 +518,8 @@ function writeSummary_(ss, state) {
   sh.clearConditionalFormatRules && sh.clearConditionalFormatRules();
 
   const cols = ['Client', 'Property', 'URLs in sitemap', 'Checked', 'Indexed', 'Not indexed',
-                '% Indexed', 'Errors', 'Removed from sitemap', 'Note'];
-  const widths = [180, 240, 120, 80, 80, 95, 90, 70, 150, 500];
+                '% Indexed', 'Errors', 'Removed from sitemap', 'Sitemap Submitted', 'Note'];
+  const widths = [180, 240, 120, 80, 80, 95, 90, 70, 150, 140, 500];
 
   sh.getRange('A1').setValue('Index status summary').setFontWeight('bold').setFontSize(14);
   sh.getRange('A2').setValue('Last run: ' + Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm'))
@@ -516,18 +544,115 @@ function writeSummary_(ss, state) {
       checked ? indexed / checked : '',
       live.filter(r => r['Error']).length,
       rows.length - live.length,
+      s.getRange('B4').getValue() instanceof Date ? s.getRange('B4').getValue() : '',
       state.notes[name] || (state.queue.indexOf(name) === -1 ? 'Not checked in this run' : ''),
     ]);
   });
   if (!out.length) return;
   sh.getRange(5, 1, out.length, cols.length).setValues(out);
   const pct = sh.getRange(5, 7, out.length, 1).setNumberFormat('0%');
+  sh.getRange(5, 10, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
   sh.setFrozenRows(4);
   sh.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThanOrEqualTo(0.9).setBackground(COLORS.green).setRanges([pct]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThanOrEqualTo(0.6).setBackground(COLORS.yellow).setRanges([pct]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenNumberLessThan(0.6).setBackground(COLORS.red).setRanges([pct]).build(),
   ]);
+}
+
+
+// ───────────────────────────── Sitemap resubmission ─────────────────────────────
+function submitSitemapCurrentTab() {
+  const sh = SpreadsheetApp.getActiveSheet();
+  if (!isClientSheet_(sh.getName())) {
+    SpreadsheetApp.getUi().alert('Open a client tab first (not "' + sh.getName() + '").');
+    return;
+  }
+  const res = submitSitemaps_(sh);
+  refreshSummary_();
+  alert_('Resubmit sitemap: ' + sh.getName(), res.message);
+}
+
+function submitSitemapsAll() {
+  const ss = SpreadsheetApp.getActive();
+  const lines = clientSheetNames_().map(n => {
+    const res = submitSitemaps_(ss.getSheetByName(n));
+    return (res.ok ? '✓ ' : '✗ ') + n + ': ' + res.message;
+  });
+  refreshSummary_();
+  alert_('Resubmit sitemaps', lines.join('\n') || 'No client tabs found.');
+}
+
+/** Submits every sitemap in B1 to Search Console and records the date in B4. */
+function submitSitemaps_(sh) {
+  const sitemaps = String(sh.getRange('B1').getValue() || '').split(/[\s,]+/)
+    .filter(u => /^https?:\/\//i.test(u) && !/example\.com/i.test(u));
+  const prop = String(sh.getRange('B2').getValue() || '').trim();
+  if (!sitemaps.length) return { ok: false, message: 'No sitemap URL in B1' };
+  if (!prop || /example\.com/i.test(prop)) return { ok: false, message: 'No GSC property in B2' };
+  if (propertyError_(prop)) return { ok: false, message: propertyError_(prop) };
+
+  const token = ScriptApp.getOAuthToken();
+  const done = [], failed = [];
+  sitemaps.forEach(sm => {
+    const url = SITEMAP_API + encodeURIComponent(prop) + '/sitemaps/' + encodeURIComponent(sm);
+    const resp = UrlFetchApp.fetch(url, {
+      method: 'put', headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true,
+    });
+    const code = resp.getResponseCode();
+    let status;
+    if (code >= 200 && code < 300) {
+      done.push(sm);
+      status = 'Submitted';
+    } else {
+      const msg = errorMessage_(resp);
+      if (/insufficient authentication scopes|ACCESS_TOKEN_SCOPE_INSUFFICIENT/i.test(msg)) {
+        status = 'Missing permission: in appsscript.json, change webmasters.readonly to webmasters, save, and run again';
+      } else if (code === 403) {
+        status = 'Your Google account needs Full or Owner permission on this property to submit sitemaps (' + msg + ')';
+      } else {
+        status = 'HTTP ' + code + ': ' + msg;
+      }
+      if (failed.indexOf(status) === -1) failed.push(status);
+    }
+    logSubmission_(sh.getName(), prop, sm, status);
+  });
+
+  if (done.length) {
+    writeSubmitRow_(sh, new Date(),
+      'Submitted ' + done.length + ' sitemap' + (done.length > 1 ? 's' : '') +
+      (failed.length ? '; failed: ' + failed.join('; ') : ''));
+  } else {
+    // keep the date of the last successful submission, show the error
+    const prev = sh.getRange('B4').getValue();
+    writeSubmitRow_(sh, prev instanceof Date ? prev : '', 'Last attempt failed: ' + failed.join('; '));
+  }
+  return {
+    ok: done.length > 0 && !failed.length,
+    message: done.length ? 'Submitted ' + done.join(', ') + (failed.length ? '\nFailed: ' + failed.join('; ') : '')
+                         : failed.join('; '),
+  };
+}
+
+function logSubmission_(client, prop, sitemap, result) {
+  const ss = SpreadsheetApp.getActive();
+  let log = ss.getSheetByName(SITEMAP_LOG);
+  if (!log) {
+    log = ss.insertSheet(SITEMAP_LOG);
+    log.getRange(1, 1, 1, 5).setValues([['Date', 'Client', 'Property', 'Sitemap', 'Result']])
+      .setFontWeight('bold').setFontColor('#FFFFFF').setBackground(COLORS.header);
+    [140, 160, 220, 380, 500].forEach((w, i) => log.setColumnWidth(i + 1, w));
+    log.setFrozenRows(1);
+  }
+  log.getRange(log.getLastRow() + 1, 1, 1, 5).setValues([[new Date(), client, prop, sitemap, result]]);
+  log.getRange(log.getLastRow(), 1).setNumberFormat('yyyy-mm-dd hh:mm');
+}
+
+/** Rebuilds the Summary tab, keeping the notes from the last check run. */
+function refreshSummary_() {
+  const raw = PropertiesService.getDocumentProperties().getProperty(LAST_SUMMARY_KEY);
+  const last = raw ? JSON.parse(raw) : { notes: {}, queue: clientSheetNames_() };
+  writeSummary_(SpreadsheetApp.getActive(), last);
 }
 
 
