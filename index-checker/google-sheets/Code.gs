@@ -43,6 +43,8 @@ const STATE_KEY = 'INDEX_CHECKER_RUN';
 const LAST_SUMMARY_KEY = 'INDEX_CHECKER_LAST_SUMMARY';
 const SITEMAP_LOG = '_Sitemap log';
 const ACTION_PLAN = 'Action Plan';
+const SLACK_WEBHOOK_KEY = 'SLACK_WEBHOOK_URL';
+const SLACK_LAST_KEY = 'SLACK_LAST_COUNTS';
 const STALE_CRAWL_DAYS = 180;
 const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
 const SITEMAP_API = 'https://searchconsole.googleapis.com/webmasters/v3/sites/';
@@ -63,6 +65,9 @@ function onOpen() {
     .addItem('+ Add client tab', 'addClientTab')
     .addSeparator()
     .addItem('Schedule weekly run (Mondays ~7am)', 'scheduleWeekly')
+    .addItem('Slack: set up / change webhook', 'setSlackWebhook')
+    .addItem('Slack: send summary now', 'sendSlackSummaryNow')
+    .addItem('Slack: turn off', 'removeSlackWebhook')
     .addItem('Remove weekly schedule', 'removeWeekly')
     .addItem('■ Stop a run in progress', 'stopRun')
     .addToUi();
@@ -100,14 +105,16 @@ function startFromMenu_(names, opts) {
 /** Started by the weekly schedule. */
 function scheduledRun() {
   if (loadState_()) return; // previous run still going
-  startRun_(clientSheetNames_(), {});
+  startRun_(clientSheetNames_(), { notify: true });
 }
 
 function scheduleWeekly() {
   deleteTriggers_('scheduledRun');
   ScriptApp.newTrigger('scheduledRun').timeBased()
     .onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).create();
-  SpreadsheetApp.getUi().alert('Scheduled: every Monday between 7 and 8am (the script\'s time zone).');
+  SpreadsheetApp.getUi().alert('Scheduled: every Monday between 7 and 8am (the script\'s time zone).' +
+    (slackWebhook_() ? '\n\nA summary will be posted to Slack when each run finishes.'
+                     : '\n\nTip: use "Slack: set up webhook" to get a summary in Slack after each run.'));
 }
 
 function removeWeekly() {
@@ -141,7 +148,7 @@ function addClientTab() {
 function startRun_(names, opts) {
   const state = {
     queue: names, idx: 0, sitemapDone: {}, counts: {}, notes: {},
-    force: !!opts.force, sitemapsOnly: !!opts.sitemapsOnly,
+    force: !!opts.force, sitemapsOnly: !!opts.sitemapsOnly, notify: !!opts.notify,
     started: Date.now(), fatal: null,
   };
   saveState_(state);
@@ -180,6 +187,9 @@ function continueRun() {
     PropertiesService.getDocumentProperties().setProperty(LAST_SUMMARY_KEY,
       JSON.stringify({ notes: state.notes, queue: state.queue }));
     PropertiesService.getDocumentProperties().deleteProperty(STATE_KEY);
+    if (state.notify && slackWebhook_()) {
+      try { postSlackSummary_(ss, state); } catch (e) { console.error('Slack post failed: ' + e.message); }
+    }
     if (state.fatal) {
       alert_('Index Checker stopped', state.fatal);
     } else {
@@ -547,21 +557,13 @@ function writeSummary_(ss, state) {
   ss.getSheets().forEach(s => {
     const name = s.getName();
     if (!isClientSheet_(name)) return;
-    const rows = readRows_(s);
-    const live = rows.filter(r => r['In Sitemap'] === 'Yes');
-    const checked = live.filter(r => r['Verdict']).length;
-    const indexed = live.filter(r => r['Indexed?'] === 'Yes').length;
+    const st = clientStats_(s);
     out.push([
       '=HYPERLINK("#gid=' + s.getSheetId() + '","' + name.replace(/"/g, '""') + '")',
-      String(s.getRange('B2').getValue() || ''),
-      live.length, checked, indexed,
-      live.filter(r => r['Indexed?'] === 'No').length,
-      checked ? indexed / checked : '',
-      rows.filter(r => r['Priority'] === 'High').length,
-      rows.filter(r => r['Priority'] === 'Medium').length,
-      live.filter(r => r['Error']).length,
-      rows.length - live.length,
-      s.getRange('B4').getValue() instanceof Date ? s.getRange('B4').getValue() : '',
+      st.property, st.urls, st.checked, st.indexed, st.notIndexed,
+      st.checked ? st.indexed / st.checked : '',
+      st.high, st.medium, st.errors, st.removed,
+      st.submitted || '',
       state.notes[name] || (state.queue.indexOf(name) === -1 ? 'Not checked in this run' : ''),
     ]);
   });
@@ -802,6 +804,158 @@ function writeActionPlan_(ss) {
   const pr = sh.getRange(5, 2, out.length, 1);
   const rule = (text, color) => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(color).setRanges([pr]).build();
   sh.setConditionalFormatRules([rule('High', COLORS.red), rule('Medium', COLORS.yellow), rule('Low', COLORS.grey)]);
+}
+
+
+// ───────────────────────────── Stats & Slack ─────────────────────────────
+function clientStats_(s) {
+  const rows = readRows_(s);
+  const live = rows.filter(r => r['In Sitemap'] === 'Yes');
+  const issues = {};
+  rows.forEach(r => {
+    if (r['Priority'] === 'High' || r['Priority'] === 'Medium') {
+      const k = r['Priority'] + '|' + r['Issue'];
+      issues[k] = (issues[k] || 0) + 1;
+    }
+  });
+  const top = Object.keys(issues)
+    .sort((a, b) => PRIORITY_ORDER[a.split('|')[0]] - PRIORITY_ORDER[b.split('|')[0]] || issues[b] - issues[a])
+    .slice(0, 2)
+    .map(k => ({ priority: k.split('|')[0], issue: k.split('|')[1], count: issues[k] }));
+  const b4 = s.getRange('B4').getValue();
+  return {
+    name: s.getName(),
+    property: String(s.getRange('B2').getValue() || ''),
+    urls: live.length,
+    checked: live.filter(r => r['Verdict']).length,
+    indexed: live.filter(r => r['Indexed?'] === 'Yes').length,
+    notIndexed: live.filter(r => r['Indexed?'] === 'No').length,
+    high: rows.filter(r => r['Priority'] === 'High').length,
+    medium: rows.filter(r => r['Priority'] === 'Medium').length,
+    errors: live.filter(r => r['Error']).length,
+    removed: rows.length - live.length,
+    submitted: b4 instanceof Date ? b4 : null,
+    topIssues: top,
+  };
+}
+
+function slackWebhook_() {
+  return PropertiesService.getDocumentProperties().getProperty(SLACK_WEBHOOK_KEY);
+}
+
+function setSlackWebhook() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Slack webhook',
+    'Paste the Slack Incoming Webhook URL (starts with https://hooks.slack.com/services/…).\n' +
+    'See the tutorial, section "Weekly Slack summary", for how to get one.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const url = r.getResponseText().trim();
+  if (!/^https:\/\/hooks\.slack\.com\//.test(url)) {
+    ui.alert('That doesn\'t look like a Slack webhook URL. It should start with https://hooks.slack.com/');
+    return;
+  }
+  const resp = postToSlack_(url, { text: ':wave: Index Checker is connected. The weekly index summary will be posted here.' });
+  if (resp.getResponseCode() !== 200) {
+    ui.alert('Slack rejected the test message (HTTP ' + resp.getResponseCode() + ': ' + resp.getContentText() + '). Check the URL.');
+    return;
+  }
+  PropertiesService.getDocumentProperties().setProperty(SLACK_WEBHOOK_KEY, url);
+  ui.alert('Connected! A test message was posted to the channel.\n\n' +
+    'The summary is posted after each scheduled weekly run. Use "Schedule weekly run" if you haven\'t yet.');
+}
+
+function removeSlackWebhook() {
+  PropertiesService.getDocumentProperties().deleteProperty(SLACK_WEBHOOK_KEY);
+  SpreadsheetApp.getUi().alert('Slack summaries turned off.');
+}
+
+function sendSlackSummaryNow() {
+  if (!slackWebhook_()) {
+    SpreadsheetApp.getUi().alert('Set up Slack first: Index Checker → Slack: set up / change webhook.');
+    return;
+  }
+  const raw = PropertiesService.getDocumentProperties().getProperty(LAST_SUMMARY_KEY);
+  const resp = postSlackSummary_(SpreadsheetApp.getActive(), raw ? JSON.parse(raw) : { notes: {} });
+  toast_(resp.getResponseCode() === 200 ? 'Summary posted to Slack.' : 'Slack error: ' + resp.getContentText(), 8);
+}
+
+function postToSlack_(url, payload) {
+  return UrlFetchApp.fetch(url, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true,
+  });
+}
+
+/** Splits lines into chunks that fit in one Slack text block (3,000 characters max). */
+function chunkLines_(lines, max) {
+  const out = [];
+  let cur = '';
+  lines.forEach(l => {
+    if (cur && (cur + '\n' + l).length > max) { out.push(cur); cur = ''; }
+    cur = cur ? cur + '\n' + l : l.slice(0, max);
+  });
+  if (cur) out.push(cur);
+  return out.slice(0, 45);
+}
+
+/** Builds the weekly message and posts it. Remembers the counts to show changes next week. */
+function postSlackSummary_(ss, state) {
+  const props = PropertiesService.getDocumentProperties();
+  const prev = JSON.parse(props.getProperty(SLACK_LAST_KEY) || '{}');
+  const tz = ss.getSpreadsheetTimeZone();
+  const now = {};
+  const lines = [];
+  let totalHigh = 0;
+
+  ss.getSheets().forEach(s => {
+    if (!isClientSheet_(s.getName())) return;
+    const st = clientStats_(s);
+    const note = (state.notes || {})[st.name];
+    now[st.name] = { indexed: st.indexed, high: st.high };
+    totalHigh += st.high;
+
+    if (!st.checked) {
+      lines.push(':warning: *' + st.name + '*: not checked' + (note ? ' (' + note + ')' : ''));
+      return;
+    }
+    const pct = Math.round(st.indexed / st.checked * 100);
+    const icon = pct >= 90 ? ':large_green_circle:' : pct >= 60 ? ':large_yellow_circle:' : ':red_circle:';
+    let delta = '';
+    if (prev[st.name]) {
+      const d = st.indexed - prev[st.name].indexed;
+      if (d > 0) delta = ' (▲' + d + ')';
+      if (d < 0) delta = ' (▼' + -d + ')';
+    }
+    let line = icon + ' *' + st.name + '*: ' + st.indexed + '/' + st.checked + ' indexed (' + pct + '%)' + delta +
+      '  ·  ' + st.high + ' high  ·  ' + st.medium + ' medium';
+    if (st.topIssues.length) {
+      line += '\n      Top: ' + st.topIssues.map(t => t.issue + ' (' + t.count + ')').join(', ');
+    }
+    if (note) line += '\n      :warning: ' + note;
+    lines.push(line);
+  });
+
+  const planSheet = ss.getSheetByName(ACTION_PLAN);
+  const links = '<' + ss.getUrl() + '|Open the sheet>' +
+    (planSheet ? '  ·  <' + ss.getUrl() + '#gid=' + planSheet.getSheetId() + '|Action Plan>' : '');
+  const title = 'Weekly index check · ' + Utilities.formatDate(new Date(), tz, 'MMM d, yyyy');
+  const intro = totalHigh ? ':rotating_light: ' + totalHigh + ' high-priority URL' + (totalHigh > 1 ? 's' : '') + ' need attention.'
+                          : 'No high-priority issues. :tada:';
+  const body = lines.join('\n') || 'No client tabs found.';
+  const fatal = state.fatal ? '\n\n:x: The run stopped early: ' + state.fatal : '';
+
+  const resp = postToSlack_(slackWebhook_(), {
+    text: title + '\n' + intro + '\n' + body + fatal,   // fallback for notifications
+    blocks: [
+      { type: 'header', text: { type: 'plain_text', text: title } },
+      { type: 'section', text: { type: 'mrkdwn', text: intro } },
+      ...chunkLines_(lines.length ? lines : ['No client tabs found.'], 2900)
+        .map(t => ({ type: 'section', text: { type: 'mrkdwn', text: t } })),
+      ...(fatal ? [{ type: 'section', text: { type: 'mrkdwn', text: fatal.trim().slice(0, 2900) } }] : []),
+      { type: 'context', elements: [{ type: 'mrkdwn', text: links }] },
+    ],
+  });
+  if (resp.getResponseCode() === 200) props.setProperty(SLACK_LAST_KEY, JSON.stringify(now));
+  return resp;
 }
 
 

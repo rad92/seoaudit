@@ -123,6 +123,9 @@ Progress messages appear in the bottom-right corner.
 | ⇪ Resubmit sitemaps: all clients | The same, for every client tab |
 | + Add client tab | Creates a new client tab, ready to fill in |
 | Schedule weekly run | Runs automatically every Monday between 7 and 8am |
+| Slack: set up / change webhook | Connects a Slack channel for the weekly summary ([details](#weekly-slack-summary)) |
+| Slack: send summary now | Posts the current summary to Slack straight away |
+| Slack: turn off | Stops posting to Slack |
 | ■ Stop a run in progress | Cancels a run. Results already saved stay in the sheet |
 
 ---
@@ -192,6 +195,57 @@ After each check, every URL gets a priority, an issue and a suggested action, ba
 The suggestions are refreshed every time the sheet is written, including **Refresh URL lists only**, so they work for URLs you checked before this update too.
 
 > Don't add your own columns to the right of the table on a client tab: the script reorders rows, so they'd fall out of line. Use the **Notes** column instead.
+
+---
+
+## Weekly Slack summary
+
+Every Monday the checker can run by itself and post a short summary to a Slack channel. Here's an example:
+
+> **Weekly index check · Dec 14, 2026**
+> 🚨 3 high-priority URLs need attention.
+> 🟢 **OX**: 152/168 indexed (90%) (▲4) · 0 high · 12 medium
+> &nbsp;&nbsp;&nbsp;&nbsp;Top: Crawled, not indexed (9), Discovered, not crawled yet (3)
+> 🟡 **Durham Lane**: 61/90 indexed (68%) (▼2) · 3 high · 20 medium
+> &nbsp;&nbsp;&nbsp;&nbsp;Top: Noindex tag (3), Crawled, not indexed (14)
+> Open the sheet · Action Plan
+
+▲/▼ shows the change in indexed URLs since the previous Slack summary.
+
+### Step 1: Create a Slack webhook (about 3 minutes)
+
+1. Go to <https://api.slack.com/apps> and sign in to your Slack workspace.
+2. Click **Create New App → From scratch**.
+   - **App name:** `Index Checker`
+   - **Workspace:** your workspace
+   - Click **Create App**.
+3. In the left menu, click **Incoming Webhooks** and switch **Activate Incoming Webhooks** to **On**.
+4. Scroll down and click **Add New Webhook to Workspace** (on newer Slack: **Add New Webhook**).
+5. Choose the channel for the summary, e.g. `#seo-reports`, and click **Allow**.
+6. Copy the **Webhook URL**. It looks like `https://hooks.slack.com/services/T000…/B000…/XXXX…`.
+
+> If Slack says the app needs approval, your Slack workspace admin has to approve it first. This is common in company workspaces.
+>
+> Treat the webhook URL like a password: anyone who has it can post to that channel. It's stored in the script's private settings, not in a cell, so people you share the sheet with as viewers can't see it.
+
+### Step 2: Connect it to the sheet
+1. In the Google Sheet: **Index Checker → Slack: set up / change webhook**.
+2. Paste the URL → **OK**. A test message ("Index Checker is connected") appears in the channel.
+
+### Step 3: Turn on the weekly run
+1. **Index Checker → Schedule weekly run (Mondays ~7am)**.
+2. That's it. Every Monday between 7 and 8am the checker:
+   - refreshes every client's URLs,
+   - checks the ones that are due,
+   - updates the Summary and Action Plan tabs,
+   - posts the summary to Slack.
+
+   Large sites continue in the background and post when they're finished.
+
+**Good to know**
+- **Time zone:** the time comes from the `timeZone` line in `appsscript.json`. If you change it, run **Schedule weekly run** again.
+- **Manual runs:** *Check all clients* from the menu doesn't post to Slack. Use **Slack: send summary now** if you want to share a manual run.
+- **If a run fails:** Google emails you, from Apps Script, about scheduled runs that fail. Problems with one client, like no access or the quota being reached, appear in the Slack message itself.
 
 ---
 
