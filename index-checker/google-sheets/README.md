@@ -1,0 +1,175 @@
+# GSC Index Checker for Google Sheets: setup tutorial
+
+This version runs entirely inside Google Sheets. There's **nothing to install** and **no service account**. It signs in as your own Google account, so it can check every client property you already have access to in Search Console.
+
+**What you get**
+- One tab per client. You enter the sitemap URL and Search Console property at the top of the tab.
+- An **Index Checker** menu in the sheet. It reads each sitemap, lists every URL, and fills in whether Google has indexed it, plus the reason, last crawl date, canonicals and a link to the Search Console report.
+- A **Summary** tab with the % of URLs indexed for each client.
+- An optional automatic weekly run.
+
+Setup takes about 15 minutes, once.
+
+**Files in this folder**
+
+| File | What it's for |
+|---|---|
+| `Index-Checker-Template.xlsx` | The workbook to upload to Google Drive |
+| `Code.gs` | The script you paste into the sheet |
+| `appsscript.json` | Script settings, including permission to read Search Console |
+
+---
+
+## Step 1: Upload the workbook and convert it to Google Sheets
+
+1. Go to <https://drive.google.com> → **New → File upload** → choose `Index-Checker-Template.xlsx`.
+2. Double-click the uploaded file to open it, then click **Open with Google Sheets**.
+3. In the sheet: **File → Save as Google Sheets**. A new Google Sheets copy opens. **Use this copy from now on.** You can delete the `.xlsx` from Drive.
+4. Rename it if you like, e.g. *Index Checker – Clients*.
+
+---
+
+## Step 2: Paste in the script
+
+1. In the Google Sheet: **Extensions → Apps Script**. A new tab opens with a file called `Code.gs`.
+2. At the top left, click **Untitled project** and rename it to `Index Checker`.
+3. In `Code.gs`, **delete everything** that's there and paste in the full contents of `Code.gs` from this folder.
+4. Click the **gear icon (Project Settings)** on the left. Tick **"Show 'appsscript.json' manifest file in editor"**.
+5. Go back to the **Editor** (`< >` icon on the left). Open `appsscript.json`, **delete everything** and paste in the contents of `appsscript.json` from this folder.
+   - The `timeZone` line sets when the weekly run happens. It's set to US Eastern (`America/New_York`). Change it if you're elsewhere, e.g. `Europe/London` or `America/Chicago`.
+6. Click **Save** (the disk icon, or `Ctrl+S` / `Cmd+S`).
+
+---
+
+## Step 3: Create a Google Cloud project for the API
+
+Google needs a "Cloud project" that has the Search Console API switched on before a script can call it. It's free, and you only do this once.
+
+**3a. Create the project and turn on the API**
+1. Go to <https://console.cloud.google.com/> and sign in **with the same Google account you use for Search Console**.
+2. Click the project picker at the top → **New Project**. Name it `index-checker` → **Create**. Make sure the new project is selected at the top.
+3. Go to **APIs & Services → Library**, search for **Google Search Console API**, open it and click **Enable**.
+
+**3b. Set up the consent screen**
+1. Go to **APIs & Services → OAuth consent screen**. You may see it called *Google Auth Platform*. Click **Get started**.
+2. **App name:** `Index Checker`. **User support email:** your email → **Next**.
+3. **Audience:**
+   - Google Workspace (company) account, and only people in your company will use it: choose **Internal**.
+   - Otherwise, e.g. a @gmail.com account: choose **External**.
+4. **Contact email:** your email → **Next** → agree → **Create**.
+5. **Only if you chose External:**
+   - Go to **Audience** and click **Publish app** → **Confirm**. You don't need to submit anything for verification.
+   - This is recommended because apps left in "Testing" mode make you sign in again every 7 days, which would break the weekly schedule.
+
+**3c. Copy the project number**
+1. Click the Google Cloud logo (top left) to go to the project dashboard.
+2. Copy the **Project number**. It's all digits, e.g. `123456789012`. It's not the same as the Project ID.
+
+---
+
+## Step 4: Connect the script to that Cloud project
+
+1. Back in the **Apps Script** tab, click the **gear icon (Project Settings)**.
+2. Scroll to **Google Cloud Platform (GCP) Project** → **Change project**.
+3. Paste the **project number** → **Set project**.
+
+---
+
+## Step 5: Add your clients
+
+1. Go back to the Google Sheet and **reload the page**. After a few seconds an **Index Checker** menu appears to the right of *Help*.
+2. Rename the tabs **Client 1** and **Client 2** to your client names. To add more clients, use **Index Checker → + Add client tab**, or right-click a tab → **Duplicate**.
+3. On each client tab, fill in the blue cells:
+
+| Cell | What to enter | Example |
+|---|---|---|
+| **B1** | Sitemap URL. You can list several, separated by commas | `https://www.crewhu.com/sitemap_index.xml` |
+| **B2** | Search Console property, **exactly** as it is in GSC | `sc-domain:crewhu.com` |
+| **B3** | How many days before a URL is checked again | `7` |
+
+**How to write B2:**
+
+| What Search Console shows in its property list | What to put in B2 |
+|---|---|
+| Domain property: just `crewhu.com` | `sc-domain:crewhu.com` |
+| URL-prefix property: `https://www.crewhu.com/` | `https://www.crewhu.com/` (keep the trailing `/`) |
+
+Your Google account needs access to the property in Search Console. Any permission level works, including Restricted.
+
+---
+
+## Step 6: Authorise and run
+
+1. Click **Index Checker → ▶ Check all clients**.
+2. The first time, Google asks for permission:
+   1. **Authorization required → Continue** → choose your Google account.
+   2. You'll see **"Google hasn't verified this app"**. That's expected, because the app is your own script. Click **Advanced → Go to Index Checker (unsafe)**.
+   3. Review the permissions and click **Allow**. The script asks to read Search Console, edit this spreadsheet, fetch sitemaps and run on a schedule.
+3. **Click Index Checker → ▶ Check all clients again.** The first click only grants permission.
+
+Progress messages appear in the bottom-right corner.
+
+**Big sites:** Google stops any script after 6 minutes. When the checker gets close to that, it pauses and **continues by itself a minute later**, until it's done. You can close the sheet in the meantime. It checks roughly 1,000+ URLs per 6-minute run.
+
+**Menu options**
+
+| Menu item | What it does |
+|---|---|
+| ▶ Check all clients | Refreshes every client's URL list, then checks the URLs that are due |
+| ▶ Check this tab only | The same, for just the tab you're on |
+| ↻ Re-check everything | Ignores B3 and checks every URL again |
+| Refresh URL lists only | Updates URLs from the sitemaps without checking with Google |
+| + Add client tab | Creates a new client tab, ready to fill in |
+| Schedule weekly run | Runs automatically every Monday between 7 and 8am |
+| ■ Stop a run in progress | Cancels a run. Results already saved stay in the sheet |
+
+---
+
+## Step 7: Read the results
+
+**Client tabs**
+
+| Column | Meaning |
+|---|---|
+| **In Sitemap** | `No` (grey) = the URL used to be in the sitemap but isn't any more |
+| **Indexed?** | `Yes` (green) = in Google's index. `No` (red) = not indexed |
+| **Verdict** | Google's raw verdict: `PASS`, `NEUTRAL` (excluded), `FAIL` (error), `PARTIAL` |
+| **Coverage State** | The reason, e.g. *Submitted and indexed*, *Crawled - currently not indexed*, *Discovered - currently not indexed*, *Excluded by 'noindex' tag*, *URL is unknown to Google* |
+| **Last Crawl** | When Googlebot last crawled the page |
+| **Page Fetch / Robots.txt** | Whether Google could fetch the page and whether robots.txt allows it |
+| **Google vs User Canonical** | The canonical Google picked vs. the one the page declares. **Canonical Match = No** (yellow) is worth investigating |
+| **Last Checked** | When the checker last inspected this URL |
+| **GSC Link** | Opens this URL's inspection report in Search Console |
+| **Error** | A problem with this one URL. It's tried again on the next run |
+
+Use **Data → Create a filter**, or the filter icons already on the header row, to show only `Indexed? = No`.
+
+**Summary tab:** one row per client, with URLs in the sitemap, how many have been checked, how many are indexed, and **% indexed** (green ≥ 90%, yellow ≥ 60%, red below). Click a client's name to jump to its tab. The **Note** column shows problems such as no access or the daily quota being reached.
+
+**Each time you run it again:**
+- New sitemap URLs are added.
+- Removed URLs are kept and marked `In Sitemap = No`.
+- URLs checked within the last B3 days are skipped.
+- URLs that had errors are tried again.
+
+---
+
+## Limits
+
+- **2,000 URL checks per property per day** (Google's limit). For a bigger site, run it on several days in a row and it continues with the URLs that haven't been checked yet. When the quota runs out, the Summary note says so.
+- Apps Script allows about **90 minutes of scheduled run time per day** on a free Gmail account, more on Workspace. That's plenty for several thousand URLs a day.
+
+---
+
+## Troubleshooting
+
+| Message | Fix |
+|---|---|
+| *"The Search Console API is not enabled for this script's Google Cloud project"* | Step 3a (enable the API) or Step 4 (connect the project number) is missing. Check both |
+| *"No access to property ..."* (Summary note) | B2 doesn't exactly match Search Console (`sc-domain:` vs `https://`, `www` vs no `www`, trailing `/`), or your Google account isn't a user on that property |
+| *HTTP 400 ... not part of this property* (Error column) | The sitemap URL isn't inside the property. For example, the sitemap uses `http://` or non-`www` URLs while the property is `https://www.`. Using the Domain property (`sc-domain:`) covers all variants |
+| *Sitemap error: HTTP 403 / 404* (Summary note) | Open the sitemap in your browser to check it. Some sites block bots; ask the client to allow it, or list the child sitemaps directly in B1 |
+| No **Index Checker** menu | Reload the sheet and wait a few seconds. Check that `Code.gs` is saved in Extensions → Apps Script |
+| *"Exceeded maximum execution time"* in the Apps Script log | Harmless. The run continues automatically a minute later |
+| The weekly run stopped working | Open the sheet and run **Check all clients** once by hand. If Google asks you to sign in again, do so. If this keeps happening every week, the consent screen is still in Testing mode (Step 3b, point 5) |
+| Want to see what happened | Apps Script → **Executions** (list icon on the left) shows every run and any errors |

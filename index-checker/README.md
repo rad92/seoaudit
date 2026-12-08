@@ -1,5 +1,7 @@
 # GSC Index Checker: setup tutorial
 
+> **Don't want to install Python?** Use the Google Sheets version in [`google-sheets/`](google-sheets/README.md). It does the same thing, runs inside a Google Sheet and needs nothing installed.
+
 This script checks whether every URL in your clients' sitemaps is indexed by Google. It uses the official **Google Search Console URL Inspection API**, so you get the same answer you'd see in Search Console's URL Inspection tool.
 
 **How it works**
