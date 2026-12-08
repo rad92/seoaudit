@@ -211,6 +211,12 @@ function processSheet_(sh, state, t0) {
     state.notes[name] = 'No GSC property in B2';
     return true;
   }
+  if (!/^sc-domain:/i.test(prop) && !/^https?:\/\//i.test(prop)) {
+    state.notes[name] = 'B2 "' + prop + '" is not a valid property. Use sc-domain:' +
+      prop.replace(/^www\./i, '') + '  (Domain property) or  https://' + prop + '/  (URL-prefix property), ' +
+      'exactly as shown in Search Console.';
+    return true;
+  }
 
   // 2. Which URLs are due: never checked first, then the oldest checks
   const cutoff = state.force ? state.started : Date.now() - recheckDays * 86400000;
@@ -256,6 +262,11 @@ function processSheet_(sh, state, t0) {
       } else if (/has not been used|is disabled|SERVICE_DISABLED/i.test(msg)) {
         state.fatal = 'The Search Console API is not enabled for this script\'s Google Cloud project. ' +
           'Follow Step 4 of the tutorial (connect a Google Cloud project).\n\nGoogle said: ' + msg;
+        stop = state.fatal;
+      } else if (/insufficient authentication scopes|ACCESS_TOKEN_SCOPE_INSUFFICIENT/i.test(msg)) {
+        state.fatal = 'The script is missing permission to read Search Console. In Extensions → Apps Script, ' +
+          'open appsscript.json, make sure it contains the "oauthScopes" list from the tutorial ' +
+          '(including webmasters.readonly), save it, then run again and click Allow.';
         stop = state.fatal;
       } else if (code === 401 || code === 403) {
         stop = 'No access to property "' + prop + '". Check B2 matches Search Console exactly ' +
