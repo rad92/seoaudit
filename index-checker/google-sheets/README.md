@@ -8,7 +8,7 @@ A Google Sheet that, **every Monday at 7:00 (CET/CEST)**:
 5. posts a summary to Slack:
 
 > **Weekly index check · Mon 14 Dec 2026**
-> • 12 links on **OX** are not indexed (5 newly indexed since last week). Check full report [here](#)
+> • 12 links on **OX** are not indexed (5 newly indexed since last week). Check full report [here](#) *(opens that client's tab)*
 > • 3 links on **DL** are not indexed (2 newly indexed since last week, 1 dropped out). Check full report [here](#)
 > • All 40 links on **SR** are indexed ✅ (0 newly indexed since last week). Check full report [here](#)
 
@@ -162,16 +162,8 @@ So that dates *inside the sheet* also show in that time zone:
 
 This first run is also the starting point that next week's "newly indexed" numbers are compared against.
 
-### Step 9: Check the "full report" link
-In Slack, every line ends with *"Check full report **here**"*. The link is set at the top of `Code.gs`:
-
-```js
-REPORT_URL: 'https://docs.google.com/spreadsheets/d/1N2uGz82B_ysiUBSGorKjpc6DyvK29Dxx4_l8FsmOEsw/edit?gid=1644048880#gid=1644048880',
-```
-
-- If that's the right link, there's nothing to do.
-- To link somewhere else, open the tab you want people to land on (e.g. **Summary**), copy the URL from your browser's address bar, paste it between the quotes and **save**.
-- Leave it empty (`REPORT_URL: '',`) to link automatically to this sheet's Summary tab.
+### Step 9: The "full report" links
+In Slack, every client's line ends with *"Check full report **here**"*. Each **here** opens **that client's own tab**: the OX line opens the OX tab, the DL line opens the DL tab, and so on. The links are built automatically, including for client tabs you add later, so there's nothing to set up.
 
 ### Step 10: Create the Slack webhook
 A webhook is a private URL that lets the script post to one Slack channel.

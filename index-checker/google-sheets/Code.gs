@@ -26,9 +26,6 @@ const CFG = {
   // Weekly schedule: every Monday at 7:00 in this time zone (Europe/Berlin = CET in winter, CEST in summer)
   SCHEDULE_TZ: 'Europe/Berlin',
   SCHEDULE_HOUR: 7,
-
-  // Link used for "Check full report here" in Slack. Leave '' to link to this sheet's Summary tab.
-  REPORT_URL: 'https://docs.google.com/spreadsheets/d/1N2uGz82B_ysiUBSGorKjpc6DyvK29Dxx4_l8FsmOEsw/edit?gid=1644048880#gid=1644048880',
 };
 
 const HEADERS = [
@@ -931,10 +928,10 @@ function changesSince_(rows, sinceMs) {
   };
 }
 
-function reportUrl_(ss) {
-  if (CFG.REPORT_URL) return CFG.REPORT_URL;
-  const sum = ss.getSheetByName(CFG.SUMMARY);
-  return ss.getUrl() + (sum ? '#gid=' + sum.getSheetId() : '');
+/** Direct link to one tab of this spreadsheet. */
+function tabUrl_(ss, sheet) {
+  const gid = sheet.getSheetId();
+  return 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/edit?gid=' + gid + '#gid=' + gid;
 }
 
 /**
@@ -944,13 +941,13 @@ function reportUrl_(ss) {
  */
 function postSlackSummary_(ss, state) {
   const weekAgo = weekAgoRuns_(ss);
-  const url = reportUrl_(ss);
   const lines = [];
 
   ss.getSheets().forEach(s => {
     if (!isClientSheet_(s.getName())) return;
     const st = clientStats_(s);
     const note = (state.notes || {})[st.name];
+    const url = tabUrl_(ss, s);   // "here" opens this client's own tab
     if (!st.checked) {
       lines.push('• *' + st.name + '*: not checked yet' + (note ? ' (' + note + ')' : '') + '. Check full report <' + url + '|here>');
       return;
