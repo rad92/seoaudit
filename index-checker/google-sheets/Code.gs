@@ -303,6 +303,12 @@ function processSheet_(sh, state, t0) {
 }
 
 function propertyError_(prop) {
+  if (/^sc-domain:\s*(https?:|www\.)/i.test(prop)) {
+    const url = prop.replace(/^sc-domain:\s*/i, '');
+    return 'B2 "' + prop + '" mixes two formats. If Search Console shows the property as "' +
+      (/^https?:/i.test(url) ? url : 'https://' + url) + '", put exactly that in B2 (no sc-domain:). ' +
+      'If it shows just the domain name, use sc-domain:' + url.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '');
+  }
   if (/^sc-domain:/i.test(prop) || /^https?:\/\//i.test(prop)) return null;
   return 'B2 "' + prop + '" is not a valid property. Use sc-domain:' +
     prop.replace(/^www\./i, '') + '  (Domain property) or  https://' + prop + '/  (URL-prefix property), ' +
