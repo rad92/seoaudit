@@ -25,14 +25,15 @@ const CFG = {
 };
 
 const HEADERS = [
-  'URL', 'In Sitemap', 'Indexed?', 'Verdict', 'Coverage State', 'Indexing State',
+  'URL', 'In Sitemap', 'Indexed?', 'Priority', 'Issue', 'Suggested Action', 'Notes', 'Verdict', 'Coverage State', 'Indexing State',
   'Last Crawl', 'Crawled As', 'Page Fetch', 'Robots.txt', 'Google Canonical',
   'User Canonical', 'Canonical Match', 'Last Checked', 'GSC Link', 'Error',
 ];
 const COL = {};
 HEADERS.forEach((h, i) => (COL[h] = i));
 const WIDTHS = {
-  'URL': 420, 'In Sitemap': 85, 'Indexed?': 80, 'Verdict': 80, 'Coverage State': 240,
+  'URL': 420, 'In Sitemap': 85, 'Indexed?': 80, 'Priority': 75, 'Issue': 210,
+  'Suggested Action': 480, 'Notes': 220, 'Verdict': 80, 'Coverage State': 240,
   'Indexing State': 140, 'Last Crawl': 130, 'Crawled As': 95, 'Page Fetch': 140,
   'Robots.txt': 90, 'Google Canonical': 300, 'User Canonical': 300, 'Canonical Match': 115,
   'Last Checked': 130, 'GSC Link': 75, 'Error': 350,
@@ -41,6 +42,9 @@ const COLORS = { green: '#C6EFCE', yellow: '#FFEB9C', red: '#FFC7CE', grey: '#ED
 const STATE_KEY = 'INDEX_CHECKER_RUN';
 const LAST_SUMMARY_KEY = 'INDEX_CHECKER_LAST_SUMMARY';
 const SITEMAP_LOG = '_Sitemap log';
+const ACTION_PLAN = 'Action Plan';
+const STALE_CRAWL_DAYS = 180;
+const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
 const SITEMAP_API = 'https://searchconsole.googleapis.com/webmasters/v3/sites/';
 
 
@@ -407,7 +411,7 @@ function mergeRows_(rows, sitemapUrls) {
 
 // ───────────────────────────── Sheet I/O ─────────────────────────────
 function isClientSheet_(name) {
-  return name !== CFG.SUMMARY && !/^[_#]/.test(name);
+  return name !== CFG.SUMMARY && name !== ACTION_PLAN && !/^[_#]/.test(name);
 }
 
 function clientSheetNames_() {
@@ -454,8 +458,9 @@ function writeRows_(sh, rows) {
   sh.getRange(CFG.HEADER_ROW, 1, 1, n).setValues([HEADERS]);
 
   const last = sh.getLastRow();
-  if (last >= first) sh.getRange(first, 1, last - first + 1, Math.max(n, sh.getLastColumn())).clearContent();
+  if (last >= first) sh.getRange(first, 1, last - first + 1, n).clearContent();
   if (!rows.length) return;
+  rows.forEach(applySuggestion_);
 
   const out = rows.map(r => HEADERS.map(h => {
     const v = r[h];
@@ -513,6 +518,9 @@ function formatSheet_(sh, rowCount) {
     rule(col('Verdict'), 'NEUTRAL', COLORS.red),
     rule(col('Verdict'), 'FAIL', COLORS.red),
     rule(col('In Sitemap'), 'No', COLORS.grey),
+    rule(col('Priority'), 'High', COLORS.red),
+    rule(col('Priority'), 'Medium', COLORS.yellow),
+    rule(col('Priority'), 'Low', COLORS.grey),
     rule(col('Canonical Match'), 'No', COLORS.yellow),
   ]);
 }
@@ -524,8 +532,9 @@ function writeSummary_(ss, state) {
   sh.clearConditionalFormatRules && sh.clearConditionalFormatRules();
 
   const cols = ['Client', 'Property', 'URLs in sitemap', 'Checked', 'Indexed', 'Not indexed',
-                '% Indexed', 'Errors', 'Removed from sitemap', 'Sitemap Submitted', 'Note'];
-  const widths = [180, 240, 120, 80, 80, 95, 90, 70, 150, 140, 500];
+                '% Indexed', 'High priority', 'Medium priority', 'Errors', 'Removed from sitemap',
+                'Sitemap Submitted', 'Note'];
+  const widths = [180, 240, 120, 80, 80, 95, 90, 100, 115, 70, 150, 140, 500];
 
   sh.getRange('A1').setValue('Index status summary').setFontWeight('bold').setFontSize(14);
   sh.getRange('A2').setValue('Last run: ' + Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm'))
@@ -548,6 +557,8 @@ function writeSummary_(ss, state) {
       live.length, checked, indexed,
       live.filter(r => r['Indexed?'] === 'No').length,
       checked ? indexed / checked : '',
+      rows.filter(r => r['Priority'] === 'High').length,
+      rows.filter(r => r['Priority'] === 'Medium').length,
       live.filter(r => r['Error']).length,
       rows.length - live.length,
       s.getRange('B4').getValue() instanceof Date ? s.getRange('B4').getValue() : '',
@@ -556,14 +567,241 @@ function writeSummary_(ss, state) {
   });
   if (!out.length) return;
   sh.getRange(5, 1, out.length, cols.length).setValues(out);
-  const pct = sh.getRange(5, 7, out.length, 1).setNumberFormat('0%');
-  sh.getRange(5, 10, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  const pct = sh.getRange(5, cols.indexOf('% Indexed') + 1, out.length, 1).setNumberFormat('0%');
+  sh.getRange(5, cols.indexOf('Sitemap Submitted') + 1, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  const high = sh.getRange(5, cols.indexOf('High priority') + 1, out.length, 1);
   sh.setFrozenRows(4);
   sh.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThanOrEqualTo(0.9).setBackground(COLORS.green).setRanges([pct]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThanOrEqualTo(0.6).setBackground(COLORS.yellow).setRanges([pct]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenNumberLessThan(0.6).setBackground(COLORS.red).setRanges([pct]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThan(0).setBackground(COLORS.red).setRanges([high]).build(),
   ]);
+  writeActionPlan_(ss);
+}
+
+
+// ───────────────────────────── Suggested actions ─────────────────────────────
+/**
+ * Works out the issue, priority and a suggested fix for one URL from its
+ * inspection result. Returns null for URLs that haven't been checked yet.
+ * `action` is the general advice (used on the Action Plan tab); `detail` adds
+ * facts specific to this URL.
+ */
+function suggest_(r) {
+  const cs = String(r['Coverage State'] || '').toLowerCase();
+  const fetch = String(r['Page Fetch'] || '');
+  const idx = String(r['Indexing State'] || '');
+  const robots = String(r['Robots.txt'] || '');
+  const indexed = r['Indexed?'] === 'Yes';
+  const g = r['Google Canonical'], u = r['User Canonical'];
+  const crawlAge = r['Last Crawl'] instanceof Date ? Math.floor((Date.now() - r['Last Crawl'].getTime()) / 86400000) : null;
+  const S = (issue, priority, action, detail) => ({ issue, priority, action, detail: detail || '' });
+
+  if (!r['Verdict']) {
+    if (!r['Error']) return null;
+    if (/not part of|do not own/i.test(r['Error'])) {
+      return S('URL outside GSC property', 'Medium',
+        'The sitemap lists a URL that is not inside the Search Console property (check http vs https and www vs non-www). ' +
+        'Fix the URLs in the sitemap, or use a Domain property (sc-domain:) in B2.');
+    }
+    return S('Check failed', 'Low', 'The inspection failed. It is retried on the next run; see the Error column if it keeps failing.');
+  }
+
+  // Blocking problems first: these stop indexing outright.
+  if (robots === 'DISALLOWED' || idx === 'BLOCKED_BY_ROBOTS_TXT' || /blocked by robots\.txt/.test(cs)) {
+    if (indexed) {
+      return S('Indexed but blocked by robots.txt', 'Medium',
+        'Google indexed the URL without being able to read it, so it shows poorly in results. If the page should rank, ' +
+        'remove the matching Disallow rule from robots.txt. If it should not be in Google, allow crawling and add a noindex tag instead.');
+    }
+    return S('Blocked by robots.txt', 'High',
+      'robots.txt stops Google from crawling this page. If it should be indexed, remove the matching Disallow rule ' +
+      '(test it in GSC → Settings → robots.txt). If it is blocked on purpose, remove it from the sitemap.');
+  }
+  if (idx === 'BLOCKED_BY_HTTP_HEADER') {
+    return S('Noindex HTTP header', 'High',
+      'The server sends an "X-Robots-Tag: noindex" header. Remove it in the server, CDN or hosting config, then request indexing. ' +
+      'If it is intentional, remove the URL from the sitemap.');
+  }
+  if (idx === 'BLOCKED_BY_META_TAG' || /noindex/.test(cs)) {
+    return S('Noindex tag', 'High',
+      'The page has a noindex meta tag. If it should be in Google, remove it (check the page/CMS/SEO plugin settings, ' +
+      'e.g. "Discourage search engines" or a per-page "noindex" toggle), then request indexing. If noindex is intentional, remove it from the sitemap.');
+  }
+  if (fetch === 'NOT_FOUND' || /not found \(404\)|\b404\b/.test(cs) && !/soft 404/.test(cs)) {
+    return S('404 Not found', 'High',
+      'The page does not exist. Restore it, or 301-redirect it to the closest live page. Update internal links that point here ' +
+      'and remove it from the sitemap.');
+  }
+  if (fetch === 'SOFT_404' || /soft 404/.test(cs)) {
+    return S('Soft 404', 'High',
+      'Google thinks this page is empty or an error page even though it returns 200. Add real, substantial content; or, if the page is gone, ' +
+      'return a proper 404/410 or 301-redirect it, and remove it from the sitemap.');
+  }
+  if (fetch === 'SERVER_ERROR' || /server error|5xx/.test(cs)) {
+    return S('Server error (5xx)', 'High',
+      'The server returned an error when Googlebot visited. Check server logs and uptime, and make sure a firewall, CDN or ' +
+      'security plugin is not rate-limiting Googlebot. Once it loads reliably, request indexing.');
+  }
+  if (fetch === 'ACCESS_DENIED' || fetch === 'ACCESS_FORBIDDEN' || /unauthorized|forbidden|\(401\)|\(403\)/.test(cs)) {
+    return S('Access blocked (401/403)', 'High',
+      'Googlebot is refused access. Remove login or password protection from the page, or allow Googlebot in the firewall, CDN ' +
+      '(e.g. Cloudflare bot rules) or security plugin.');
+  }
+  if (fetch === 'REDIRECT_ERROR' || /redirect error/.test(cs)) {
+    return S('Redirect error', 'High',
+      'The redirect is broken (loop, too long a chain, or an invalid target). Make the URL redirect once, directly to a working ' +
+      'page, or serve the page itself with a 200.');
+  }
+  if (fetch === 'BLOCKED_4XX' || /4xx/.test(cs)) {
+    return S('4xx error', 'High', 'The page returns a 4xx error to Googlebot. Fix the response code, or remove the URL from the sitemap if it is gone.');
+  }
+
+  // Sitemap hygiene: not problems with the page, but the sitemap should change.
+  if (/page with redirect/.test(cs)) {
+    return S('Redirect in sitemap', 'Low',
+      'This URL redirects elsewhere, which is fine, but sitemaps should only list final URLs. Replace it in the sitemap (and in internal links) ' +
+      'with the destination URL.');
+  }
+  if (/alternate page with proper canonical/.test(cs)) {
+    return S('Canonicalised to another URL', 'Low',
+      'Working as intended: this page points to a different canonical URL. Remove it from the sitemap, which should list only canonical URLs.',
+      u ? 'Canonical: ' + u : '');
+  }
+
+  // Duplicates
+  if (/google chose different canonical|not selected as canonical/.test(cs)) {
+    return S('Google chose a different canonical', 'Medium',
+      'Google treats this page as a duplicate of another URL and ignores its canonical tag. If this page should rank, make its content ' +
+      'clearly different (title, H1, body) and link to it internally. If the other URL is the preferred one, 301-redirect or ' +
+      'canonicalise this page to it and remove this one from the sitemap.',
+      g ? 'Google picked: ' + g : '');
+  }
+  if (/duplicate without user-selected canonical/.test(cs)) {
+    return S('Duplicate, no canonical tag', 'Medium',
+      'Google sees this as a duplicate and the page has no canonical tag. Add a self-referencing canonical (or one pointing to the ' +
+      'preferred version) and make the content distinct, or consolidate the duplicates.',
+      g ? 'Google picked: ' + g : '');
+  }
+
+  // Not indexed for quality / discovery reasons
+  if (/crawled - currently not indexed/.test(cs)) {
+    return S('Crawled, not indexed', 'Medium',
+      'Google read the page but decided it is not worth indexing (usually a quality or duplication signal). Improve the content ' +
+      '(more depth, original information, a clear search intent, good title and H1), add internal links from strong related pages, ' +
+      'merge or noindex thin, near-duplicate pages, then request indexing in GSC.',
+      crawlAge !== null ? 'Last crawled ' + crawlAge + ' days ago.' : '');
+  }
+  if (/discovered - currently not indexed/.test(cs)) {
+    return S('Discovered, not crawled yet', 'Medium',
+      'Google knows the URL but has not crawled it yet. Add internal links from pages Google already crawls (navigation, hub/category ' +
+      'pages, related posts), keep it in the sitemap, check the server responds quickly, then request indexing. Common for new pages ' +
+      'and on large sites.');
+  }
+  if (/unknown to google/.test(cs)) {
+    return S('Unknown to Google', 'Medium',
+      'Google has never seen this URL. Resubmit the sitemap (Index Checker → Resubmit sitemap), add internal links to the page, ' +
+      'then request indexing in GSC.');
+  }
+
+  if (indexed) {
+    if (u && g && u !== g) {
+      return S('Indexed, canonical mismatch', 'Low',
+        'Indexed, but Google chose a different canonical than the page declares. Check the canonical tag is correct and consistent ' +
+        'with internal links and the sitemap.', 'Google picked: ' + g);
+    }
+    if (/not submitted in sitemap/.test(cs) && r['In Sitemap'] === 'Yes') {
+      return S('Indexed, sitemap not linked in GSC', 'Low',
+        'Indexed, but Search Console does not associate it with a submitted sitemap. Resubmit the sitemap (Index Checker → Resubmit sitemap).');
+    }
+    if (crawlAge !== null && crawlAge > STALE_CRAWL_DAYS) {
+      return S('Indexed, not crawled recently', 'Low',
+        'Indexed, but Google has not crawled it for a long time, so changes are not being picked up. If the page matters, refresh the ' +
+        'content and link to it from newer pages.', 'Last crawled ' + crawlAge + ' days ago.');
+    }
+    return S('Indexed', '', '');
+  }
+
+  return S('Not indexed', 'Medium', 'Open the GSC Link to see the details for this URL, fix the issue shown there, then request indexing.',
+    r['Coverage State'] ? 'GSC says: ' + r['Coverage State'] : '');
+}
+
+/** Fills the Priority / Issue / Suggested Action columns of one row. */
+function applySuggestion_(r) {
+  const s = suggest_(r);
+  if (!s) {
+    r['Priority'] = r['Issue'] = r['Suggested Action'] = null;
+    return;
+  }
+  let priority = s.priority, action = s.action;
+  if (r['In Sitemap'] === 'No' && s.issue !== 'Indexed') {
+    // URL was taken out of the sitemap: usually deliberate, so lower the priority.
+    priority = priority ? 'Low' : '';
+    action = 'No longer in the sitemap; ignore if it was removed on purpose. ' + action;
+  }
+  if (r['In Sitemap'] === 'No' && s.issue === 'Indexed') {
+    r['Issue'] = 'Indexed, removed from sitemap';
+    r['Priority'] = 'Low';
+    r['Suggested Action'] = 'Still in Google but no longer in the sitemap. If the page was removed on purpose, 301-redirect it or ' +
+      'return a 404/410; if not, add it back to the sitemap.';
+    return;
+  }
+  r['Issue'] = s.issue;
+  r['Priority'] = priority || null;
+  r['Suggested Action'] = [action, s.detail].filter(Boolean).join(' ') || null;
+}
+
+/** "Action Plan" tab: every client's issues grouped, most urgent first. */
+function writeActionPlan_(ss) {
+  let sh = ss.getSheetByName(ACTION_PLAN);
+  if (!sh) {
+    const summary = ss.getSheetByName(CFG.SUMMARY);
+    sh = ss.insertSheet(ACTION_PLAN, summary ? summary.getIndex() : 0);
+  }
+  sh.clear();
+  const cols = ['Client', 'Priority', 'Issue', 'URLs', 'Example URL', 'What to do'];
+  [150, 80, 250, 60, 380, 700].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  sh.getRange('A1').setValue('Action plan').setFontWeight('bold').setFontSize(14);
+  sh.getRange('A2').setValue('Issues found in the last check, grouped per client. Filter a client tab by the Issue column to see every URL.')
+    .setFontStyle('italic').setFontColor('#808080');
+  sh.getRange(4, 1, 1, cols.length).setValues([cols])
+    .setFontWeight('bold').setFontColor('#FFFFFF').setBackground(COLORS.header);
+  sh.setFrozenRows(4);
+
+  const out = [];
+  ss.getSheets().forEach(s => {
+    const name = s.getName();
+    if (!isClientSheet_(name)) return;
+    const groups = {};
+    readRows_(s).forEach(r => {
+      applySuggestion_(r);
+      if (!r['Priority']) return;
+      const key = r['Priority'] + '|' + r['Issue'];
+      if (!groups[key]) {
+        const base = suggest_(r);
+        groups[key] = { priority: r['Priority'], issue: r['Issue'], count: 0, example: r['URL'],
+          action: r['In Sitemap'] === 'No' ? r['Suggested Action'] : base.action };
+      }
+      groups[key].count++;
+    });
+    Object.values(groups)
+      .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || b.count - a.count)
+      .forEach(g => out.push([
+        '=HYPERLINK("#gid=' + s.getSheetId() + '","' + name.replace(/"/g, '""') + '")',
+        g.priority, g.issue, g.count, g.example, g.action,
+      ]));
+  });
+  if (!out.length) {
+    sh.getRange(5, 1).setValue('No issues found. 🎉');
+    return;
+  }
+  sh.getRange(5, 1, out.length, cols.length).setValues(out);
+  sh.getRange(5, 6, out.length, 1).setWrap(true);
+  sh.getRange(5, 1, out.length, cols.length).setVerticalAlignment('top');
+  const pr = sh.getRange(5, 2, out.length, 1);
+  const rule = (text, color) => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(color).setRanges([pr]).build();
+  sh.setConditionalFormatRules([rule('High', COLORS.red), rule('Medium', COLORS.yellow), rule('Low', COLORS.grey)]);
 }
 
 

@@ -135,6 +135,10 @@ Progress messages appear in the bottom-right corner.
 |---|---|
 | **In Sitemap** | `No` (grey) = the URL used to be in the sitemap but isn't any more |
 | **Indexed?** | `Yes` (green) = in Google's index. `No` (red) = not indexed |
+| **Priority** | `High` (red) = something is blocking indexing, fix it first. `Medium` (yellow) = not indexed, needs work. `Low` (grey) = housekeeping |
+| **Issue** | A short name for the problem, e.g. *Noindex tag*, *Crawled, not indexed*, *Redirect in sitemap* |
+| **Suggested Action** | What to do about it (see [Suggested actions](#suggested-actions)) |
+| **Notes** | Your own notes, e.g. "Rewrote intro 12/8". **Kept between runs** and moves with its URL |
 | **Verdict** | Google's raw verdict: `PASS`, `NEUTRAL` (excluded), `FAIL` (error), `PARTIAL` |
 | **Coverage State** | The reason, e.g. *Submitted and indexed*, *Crawled - currently not indexed*, *Discovered - currently not indexed*, *Excluded by 'noindex' tag*, *URL is unknown to Google* |
 | **Last Crawl** | When Googlebot last crawled the page |
@@ -146,13 +150,48 @@ Progress messages appear in the bottom-right corner.
 
 Use **Data → Create a filter**, or the filter icons already on the header row, to show only `Indexed? = No`.
 
-**Summary tab:** one row per client, with URLs in the sitemap, how many have been checked, how many are indexed, and **% indexed** (green ≥ 90%, yellow ≥ 60%, red below). Click a client's name to jump to its tab. The **Note** column shows problems such as no access or the daily quota being reached.
+**Action Plan tab:** each client's issues grouped into a to-do list, with High priority first, then by number of URLs. Each row shows the issue, how many URLs have it, an example URL and what to do.
+
+**Summary tab:** one row per client, with URLs in the sitemap, how many have been checked, how many are indexed, and **% indexed** (green ≥ 90%, yellow ≥ 60%, red below), and the number of **High** and **Medium** priority URLs. Click a client's name to jump to its tab. The **Note** column shows problems such as no access or the daily quota being reached.
 
 **Each time you run it again:**
 - New sitemap URLs are added.
 - Removed URLs are kept and marked `In Sitemap = No`.
 - URLs checked within the last B3 days are skipped.
 - URLs that had errors are tried again.
+
+---
+
+## Suggested actions
+
+After each check, every URL gets a priority, an issue and a suggested action, based on what Google reports: coverage state, robots.txt, page fetch result, noindex, canonicals and last crawl date.
+
+| Priority | Issue | Suggested action (short version) |
+|---|---|---|
+| High | Noindex tag / Noindex HTTP header | Remove the noindex if the page should rank; otherwise take it out of the sitemap |
+| High | Blocked by robots.txt | Remove the Disallow rule, or take it out of the sitemap |
+| High | 404 Not found / Soft 404 | Restore the page or 301-redirect it; remove it from the sitemap |
+| High | Server error (5xx) / Access blocked (401/403) / Redirect error | Fix the server, firewall/CDN or redirect so Googlebot gets the page |
+| Medium | Crawled, not indexed | Improve content quality and depth, add internal links, merge thin pages, then request indexing |
+| Medium | Discovered, not crawled yet | Add internal links from crawled pages, check speed, then request indexing |
+| Medium | Unknown to Google | Resubmit the sitemap, add internal links, request indexing |
+| Medium | Google chose a different canonical / Duplicate, no canonical tag | Make the content distinct and fix canonicals, or consolidate. Shows which URL Google picked |
+| Medium | Indexed but blocked by robots.txt | Unblock it, or allow crawling and use noindex |
+| Medium | URL outside GSC property | The sitemap URL doesn't match the property (http/https, www) |
+| Low | Redirect in sitemap / Canonicalised to another URL | Clean up the sitemap so it lists only final, canonical URLs |
+| Low | Indexed, not crawled recently (180+ days) / canonical mismatch / sitemap not linked | Refresh or link the page, check canonicals, resubmit the sitemap |
+| Low | Removed from sitemap | Usually deliberate. Ignore it, or redirect/404 pages that were deleted |
+
+**A simple workflow**
+1. Open the **Action Plan** tab and start with the **High** rows. These are technical blockers, usually quick fixes for a developer.
+2. Then work through the **Medium** rows. These are mostly content and internal-linking work.
+3. On the client tab, filter **Issue** to see every affected URL. Write what you did in **Notes**.
+4. Use **Resubmit sitemap**, and **Request indexing** in GSC (via **GSC Link**) for the most important pages.
+5. The next check shows whether they're now indexed.
+
+The suggestions are refreshed every time the sheet is written, including **Refresh URL lists only**, so they work for URLs you checked before this update too.
+
+> Don't add your own columns to the right of the table on a client tab: the script reorders rows, so they'd fall out of line. Use the **Notes** column instead.
 
 ---
 
