@@ -22,12 +22,19 @@ const CFG = {
   WRITE_EVERY: 5,                  // batches between saves to the sheet
   DEFAULT_RECHECK_DAYS: 7,
   API: 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',
+
+  // Weekly schedule: every Monday at 7:00 in this time zone (Europe/Berlin = CET in winter, CEST in summer)
+  SCHEDULE_TZ: 'Europe/Berlin',
+  SCHEDULE_HOUR: 7,
+
+  // Link used for "Check full report here" in Slack. Leave '' to link to this sheet's Summary tab.
+  REPORT_URL: 'https://docs.google.com/spreadsheets/d/1N2uGz82B_ysiUBSGorKjpc6DyvK29Dxx4_l8FsmOEsw/edit?gid=1644048880#gid=1644048880',
 };
 
 const HEADERS = [
   'URL', 'In Sitemap', 'Indexed?', 'Priority', 'Issue', 'Suggested Action', 'Notes', 'Verdict', 'Coverage State', 'Indexing State',
   'Last Crawl', 'Crawled As', 'Page Fetch', 'Robots.txt', 'Google Canonical',
-  'User Canonical', 'Canonical Match', 'Last Checked', 'GSC Link', 'Error',
+  'User Canonical', 'Canonical Match', 'Last Checked', 'Indexed On', 'Dropped On', 'GSC Link', 'Error',
 ];
 const COL = {};
 HEADERS.forEach((h, i) => (COL[h] = i));
@@ -36,15 +43,15 @@ const WIDTHS = {
   'Suggested Action': 480, 'Notes': 220, 'Verdict': 80, 'Coverage State': 240,
   'Indexing State': 140, 'Last Crawl': 130, 'Crawled As': 95, 'Page Fetch': 140,
   'Robots.txt': 90, 'Google Canonical': 300, 'User Canonical': 300, 'Canonical Match': 115,
-  'Last Checked': 130, 'GSC Link': 75, 'Error': 350,
+  'Last Checked': 130, 'Indexed On': 130, 'Dropped On': 130, 'GSC Link': 75, 'Error': 350,
 };
 const COLORS = { green: '#C6EFCE', yellow: '#FFEB9C', red: '#FFC7CE', grey: '#EDEDED', header: '#1F4E78', config: '#DDEBF7' };
 const STATE_KEY = 'INDEX_CHECKER_RUN';
 const LAST_SUMMARY_KEY = 'INDEX_CHECKER_LAST_SUMMARY';
 const SITEMAP_LOG = '_Sitemap log';
 const ACTION_PLAN = 'Action Plan';
+const HISTORY = 'History';
 const SLACK_WEBHOOK_KEY = 'SLACK_WEBHOOK_URL';
-const SLACK_LAST_KEY = 'SLACK_LAST_COUNTS';
 const STALE_CRAWL_DAYS = 180;
 const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
 const SITEMAP_API = 'https://searchconsole.googleapis.com/webmasters/v3/sites/';
@@ -64,7 +71,7 @@ function onOpen() {
     .addSeparator()
     .addItem('+ Add client tab', 'addClientTab')
     .addSeparator()
-    .addItem('Schedule weekly run (Mondays ~7am)', 'scheduleWeekly')
+    .addItem('Schedule weekly run (Mondays 7:00 CET/CEST)', 'scheduleWeekly')
     .addItem('Slack: set up / change webhook', 'setSlackWebhook')
     .addItem('Slack: send summary now', 'sendSlackSummaryNow')
     .addItem('Slack: turn off', 'removeSlackWebhook')
@@ -111,8 +118,10 @@ function scheduledRun() {
 function scheduleWeekly() {
   deleteTriggers_('scheduledRun');
   ScriptApp.newTrigger('scheduledRun').timeBased()
-    .onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).create();
-  SpreadsheetApp.getUi().alert('Scheduled: every Monday between 7 and 8am (the script\'s time zone).' +
+    .onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(CFG.SCHEDULE_HOUR).nearMinute(0)
+    .inTimezone(CFG.SCHEDULE_TZ).create();
+  SpreadsheetApp.getUi().alert('Scheduled: every Monday at ' + CFG.SCHEDULE_HOUR + ':00 ' + CFG.SCHEDULE_TZ +
+    ' time (CET/CEST). Google starts scheduled scripts within about 15 minutes of the set time.' +
     (slackWebhook_() ? '\n\nA summary will be posted to Slack when each run finishes.'
                      : '\n\nTip: use "Slack: set up webhook" to get a summary in Slack after each run.'));
 }
@@ -183,6 +192,7 @@ function continueRun() {
       saveState_(state);
     }
 
+    if (!state.sitemapsOnly && !state.fatal) recordHistory_(ss, state.queue);
     writeSummary_(ss, state);
     PropertiesService.getDocumentProperties().setProperty(LAST_SUMMARY_KEY,
       JSON.stringify({ notes: state.notes, queue: state.queue }));
@@ -241,7 +251,8 @@ function processSheet_(sh, state, t0) {
   }
 
   // 2. Which URLs are due: never checked first, then the oldest checks
-  const cutoff = state.force ? state.started : Date.now() - recheckDays * 86400000;
+  // 12 hours of slack so last week's URLs are due again even if this week's run starts a few minutes earlier
+  const cutoff = state.force ? state.started : Date.now() - recheckDays * 86400000 + 12 * 3600000;
   const checkedAt = r => (r['Last Checked'] instanceof Date ? r['Last Checked'].getTime() : 0);
   const due = rows.filter(r => r['In Sitemap'] !== 'No' &&
     (checkedAt(r) < cutoff || (r['Error'] && checkedAt(r) < state.started)));
@@ -272,8 +283,11 @@ function processSheet_(sh, state, t0) {
       const row = chunk[j];
       const code = resp.getResponseCode();
       if (code === 200) {
+        const before = row['Indexed?'];
         Object.assign(row, parseResult_(JSON.parse(resp.getContentText())));
         row['Last Checked'] = new Date();
+        if (before === 'No' && row['Indexed?'] === 'Yes') row['Indexed On'] = row['Last Checked'];
+        if (before === 'Yes' && row['Indexed?'] === 'No') row['Dropped On'] = row['Last Checked'];
         state.counts[name] = (state.counts[name] || 0) + 1;
         return;
       }
@@ -421,7 +435,7 @@ function mergeRows_(rows, sitemapUrls) {
 
 // ───────────────────────────── Sheet I/O ─────────────────────────────
 function isClientSheet_(name) {
-  return name !== CFG.SUMMARY && name !== ACTION_PLAN && !/^[_#]/.test(name);
+  return name !== CFG.SUMMARY && name !== ACTION_PLAN && name !== HISTORY && !/^[_#]/.test(name);
 }
 
 function clientSheetNames_() {
@@ -479,7 +493,8 @@ function writeRows_(sh, rows) {
   }));
   sh.getRange(first, 1, out.length, n).setValues(out);
   sh.getRange(first, COL['Last Crawl'] + 1, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
-  sh.getRange(first, COL['Last Checked'] + 1, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  ['Last Checked', 'Indexed On', 'Dropped On'].forEach(h =>
+    sh.getRange(first, COL[h] + 1, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm'));
 }
 
 function writeConfigBlock_(sh) {
@@ -542,9 +557,10 @@ function writeSummary_(ss, state) {
   sh.clearConditionalFormatRules && sh.clearConditionalFormatRules();
 
   const cols = ['Client', 'Property', 'URLs in sitemap', 'Checked', 'Indexed', 'Not indexed',
-                '% Indexed', 'High priority', 'Medium priority', 'Errors', 'Removed from sitemap',
-                'Sitemap Submitted', 'Note'];
-  const widths = [180, 240, 120, 80, 80, 95, 90, 100, 115, 70, 150, 140, 500];
+                '% Indexed', 'Newly indexed', 'Dropped from index', 'Compared with run of',
+                'High priority', 'Medium priority', 'Errors', 'Removed from sitemap', 'Sitemap Submitted', 'Note'];
+  const widths = [180, 240, 120, 80, 80, 95, 90, 110, 130, 150, 100, 115, 70, 150, 140, 500];
+  const history = latestHistory_(ss);
 
   sh.getRange('A1').setValue('Index status summary').setFontWeight('bold').setFontSize(14);
   sh.getRange('A2').setValue('Last run: ' + Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm'))
@@ -562,6 +578,9 @@ function writeSummary_(ss, state) {
       '=HYPERLINK("#gid=' + s.getSheetId() + '","' + name.replace(/"/g, '""') + '")',
       st.property, st.urls, st.checked, st.indexed, st.notIndexed,
       st.checked ? st.indexed / st.checked : '',
+      history[name] && history[name].newly !== '' ? history[name].newly : '',
+      history[name] && history[name].lost !== '' ? history[name].lost : '',
+      history[name] && history[name].prevDate instanceof Date ? history[name].prevDate : (history[name] ? 'First run' : ''),
       st.high, st.medium, st.errors, st.removed,
       st.submitted || '',
       state.notes[name] || (state.queue.indexOf(name) === -1 ? 'Not checked in this run' : ''),
@@ -571,6 +590,9 @@ function writeSummary_(ss, state) {
   sh.getRange(5, 1, out.length, cols.length).setValues(out);
   const pct = sh.getRange(5, cols.indexOf('% Indexed') + 1, out.length, 1).setNumberFormat('0%');
   sh.getRange(5, cols.indexOf('Sitemap Submitted') + 1, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange(5, cols.indexOf('Compared with run of') + 1, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  const newly = sh.getRange(5, cols.indexOf('Newly indexed') + 1, out.length, 1);
+  const lost = sh.getRange(5, cols.indexOf('Dropped from index') + 1, out.length, 1);
   const high = sh.getRange(5, cols.indexOf('High priority') + 1, out.length, 1);
   sh.setFrozenRows(4);
   sh.setConditionalFormatRules([
@@ -578,6 +600,8 @@ function writeSummary_(ss, state) {
     SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThanOrEqualTo(0.6).setBackground(COLORS.yellow).setRanges([pct]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenNumberLessThan(0.6).setBackground(COLORS.red).setRanges([pct]).build(),
     SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThan(0).setBackground(COLORS.red).setRanges([high]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThan(0).setBackground(COLORS.green).setRanges([newly]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenNumberGreaterThan(0).setBackground(COLORS.red).setRanges([lost]).build(),
   ]);
   writeActionPlan_(ss);
 }
@@ -836,6 +860,7 @@ function clientStats_(s) {
     removed: rows.length - live.length,
     submitted: b4 instanceof Date ? b4 : null,
     topIssues: top,
+    rows: rows,
   };
 }
 
@@ -897,67 +922,127 @@ function chunkLines_(lines, max) {
   return out.slice(0, 45);
 }
 
-/** Builds the weekly message and posts it. Remembers the counts to show changes next week. */
+/** Counts URLs that became indexed / dropped out of the index after `sinceMs`. */
+function changesSince_(rows, sinceMs) {
+  const after = (v) => v instanceof Date && v.getTime() > sinceMs;
+  return {
+    newly: rows.filter(r => after(r['Indexed On']) && r['Indexed?'] === 'Yes').length,
+    lost: rows.filter(r => after(r['Dropped On']) && r['Indexed?'] === 'No').length,
+  };
+}
+
+function reportUrl_(ss) {
+  if (CFG.REPORT_URL) return CFG.REPORT_URL;
+  const sum = ss.getSheetByName(CFG.SUMMARY);
+  return ss.getUrl() + (sum ? '#gid=' + sum.getSheetId() : '');
+}
+
+/**
+ * Posts the summary. "Since last week" compares with each client's most recent run
+ * that is at least 6 days old (from the History tab), so the Monday post compares
+ * with last Monday, and a summary sent by hand mid-week still covers about a week.
+ */
 function postSlackSummary_(ss, state) {
-  const props = PropertiesService.getDocumentProperties();
-  const prev = JSON.parse(props.getProperty(SLACK_LAST_KEY) || '{}');
-  const tz = ss.getSpreadsheetTimeZone();
-  const now = {};
+  const weekAgo = weekAgoRuns_(ss);
+  const url = reportUrl_(ss);
   const lines = [];
-  let totalHigh = 0;
 
   ss.getSheets().forEach(s => {
     if (!isClientSheet_(s.getName())) return;
     const st = clientStats_(s);
     const note = (state.notes || {})[st.name];
-    now[st.name] = { indexed: st.indexed, high: st.high };
-    totalHigh += st.high;
-
     if (!st.checked) {
-      lines.push(':warning: *' + st.name + '*: not checked' + (note ? ' (' + note + ')' : ''));
+      lines.push('• *' + st.name + '*: not checked yet' + (note ? ' (' + note + ')' : '') + '. Check full report <' + url + '|here>');
       return;
     }
-    const pct = Math.round(st.indexed / st.checked * 100);
-    const icon = pct >= 90 ? ':large_green_circle:' : pct >= 60 ? ':large_yellow_circle:' : ':red_circle:';
-    let delta = '';
-    if (prev[st.name]) {
-      const d = st.indexed - prev[st.name].indexed;
-      if (d > 0) delta = ' (▲' + d + ')';
-      if (d < 0) delta = ' (▼' + -d + ')';
-    }
-    let line = icon + ' *' + st.name + '*: ' + st.indexed + '/' + st.checked + ' indexed (' + pct + '%)' + delta +
-      '  ·  ' + st.high + ' high  ·  ' + st.medium + ' medium';
-    if (st.topIssues.length) {
-      line += '\n      Top: ' + st.topIssues.map(t => t.issue + ' (' + t.count + ')').join(', ');
-    }
+    const ch = changesSince_(st.rows, weekAgo[st.name] || Date.now() - 7 * 86400000);
+    let line = st.notIndexed
+      ? '• ' + st.notIndexed + (st.notIndexed === 1 ? ' link on *' + st.name + '* is' : ' links on *' + st.name + '* are') + ' not indexed'
+      : '• All ' + st.indexed + ' links on *' + st.name + '* are indexed :white_check_mark:';
+    line += ' (' + ch.newly + ' newly indexed since last week' + (ch.lost ? ', ' + ch.lost + ' dropped out' : '') + ')';
+    line += '. Check full report <' + url + '|here>';
     if (note) line += '\n      :warning: ' + note;
     lines.push(line);
   });
 
-  const planSheet = ss.getSheetByName(ACTION_PLAN);
-  const links = '<' + ss.getUrl() + '|Open the sheet>' +
-    (planSheet ? '  ·  <' + ss.getUrl() + '#gid=' + planSheet.getSheetId() + '|Action Plan>' : '');
-  const title = 'Weekly index check · ' + Utilities.formatDate(new Date(), tz, 'MMM d, yyyy');
-  const intro = totalHigh ? ':rotating_light: ' + totalHigh + ' high-priority URL' + (totalHigh > 1 ? 's' : '') + ' need attention.'
-                          : 'No high-priority issues. :tada:';
-  const body = lines.join('\n') || 'No client tabs found.';
-  const fatal = state.fatal ? '\n\n:x: The run stopped early: ' + state.fatal : '';
+  const title = '*Weekly index check · ' + Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'EEE d MMM yyyy') + '*';
+  const fatal = state.fatal ? ':x: The run stopped early: ' + state.fatal : '';
+  const parts = chunkLines_([title].concat(lines.length ? lines : ['No client tabs found.']).concat(fatal ? [fatal] : []), 2900);
 
   const resp = postToSlack_(slackWebhook_(), {
-    text: title + '\n' + intro + '\n' + body + fatal,   // fallback for notifications
-    blocks: [
-      { type: 'header', text: { type: 'plain_text', text: title } },
-      { type: 'section', text: { type: 'mrkdwn', text: intro } },
-      ...chunkLines_(lines.length ? lines : ['No client tabs found.'], 2900)
-        .map(t => ({ type: 'section', text: { type: 'mrkdwn', text: t } })),
-      ...(fatal ? [{ type: 'section', text: { type: 'mrkdwn', text: fatal.trim().slice(0, 2900) } }] : []),
-      { type: 'context', elements: [{ type: 'mrkdwn', text: links }] },
-    ],
+    text: parts.join('\n'),
+    blocks: parts.map(t => ({ type: 'section', text: { type: 'mrkdwn', text: t } })),
   });
-  if (resp.getResponseCode() === 200) props.setProperty(SLACK_LAST_KEY, JSON.stringify(now));
   return resp;
 }
 
+
+// ───────────────────────────── History (run-to-run comparison) ─────────────────────────────
+const HISTORY_COLS = ['Run date', 'Client', 'URLs in sitemap', 'Indexed', 'Not indexed', '% Indexed',
+                      'Newly indexed', 'Dropped from index', 'Compared with run of'];
+
+function historySheet_(ss) {
+  let sh = ss.getSheetByName(HISTORY);
+  if (!sh) {
+    sh = ss.insertSheet(HISTORY);
+    sh.getRange(1, 1, 1, HISTORY_COLS.length).setValues([HISTORY_COLS])
+      .setFontWeight('bold').setFontColor('#FFFFFF').setBackground(COLORS.header);
+    [140, 150, 115, 80, 95, 90, 110, 130, 150].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/** Latest History row per client: { date, newly, lost, prevDate }. */
+function latestHistory_(ss) {
+  const sh = ss.getSheetByName(HISTORY);
+  const out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, HISTORY_COLS.length).getValues().forEach(r => {
+    if (!(r[0] instanceof Date) || !r[1]) return;
+    const name = String(r[1]);
+    if (!out[name] || r[0] >= out[name].date) out[name] = { date: r[0], newly: r[6], lost: r[7], prevDate: r[8] };
+  });
+  return out;
+}
+
+/** Per client: time (ms) of the latest run that is at least 6 days old. */
+function weekAgoRuns_(ss) {
+  const sh = ss.getSheetByName(HISTORY);
+  const out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  const limit = Date.now() - 6 * 86400000;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => {
+    if (!(r[0] instanceof Date) || r[0].getTime() > limit) return;
+    const name = String(r[1]);
+    out[name] = Math.max(out[name] || 0, r[0].getTime());
+  });
+  return out;
+}
+
+/** After each completed check run: one History row per client, compared with that client's previous run. */
+function recordHistory_(ss, names) {
+  const prev = latestHistory_(ss);
+  const sh = historySheet_(ss);
+  const now = new Date();
+  const out = [];
+  names.forEach(name => {
+    const s = ss.getSheetByName(name);
+    if (!s) return;
+    const st = clientStats_(s);
+    if (!st.checked) return;
+    const p = prev[name];
+    const ch = p ? changesSince_(st.rows, p.date.getTime()) : null;
+    out.push([now, name, st.urls, st.indexed, st.notIndexed, st.indexed / st.checked,
+              ch ? ch.newly : '', ch ? ch.lost : '', p ? p.date : '']);
+  });
+  if (!out.length) return;
+  const start = sh.getLastRow() + 1;
+  sh.getRange(start, 1, out.length, HISTORY_COLS.length).setValues(out);
+  sh.getRange(start, 1, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange(start, 6, out.length, 1).setNumberFormat('0%');
+  sh.getRange(start, 9, out.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+}
 
 // ───────────────────────────── Sitemap resubmission ─────────────────────────────
 function submitSitemapCurrentTab() {
