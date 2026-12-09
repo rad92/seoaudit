@@ -1,0 +1,51 @@
+# SEO change tracker (Google Sheets + Search Console)
+
+Adds an **SEO tracking** menu to the title/meta tracking sheet. For every row
+with a `URL` and an `Updated on` date, it pulls Google Search Console data and
+compares **the same number of days before and after the change** (the change
+day itself is skipped). The window grows each day until it reaches 28 days.
+
+Columns it adds at the right of the sheet (only if they are missing):
+
+| Column | Meaning |
+|---|---|
+| GSC status | `Waiting for data`, `Early read (5d of 28)`, `In progress`, `Complete`, or an error |
+| Days compared | Length of each window (before = after) |
+| Clicks before / after / Δ% | Total clicks in each window; Δ% shaded green or red |
+| Impr. before / after / Δ% | Total impressions in each window |
+| CTR before / after | Clicks ÷ impressions |
+| Avg pos. before / after | Impression-weighted average position (lower is better) |
+| Last checked | When the row was last refreshed |
+
+## Setup (about 5 minutes, once)
+
+1. In the Google Sheet: **Extensions → Apps Script**.
+2. Replace the contents of `Code.gs` with [`Code.gs`](Code.gs) from this folder.
+3. On the left, click **Services ＋**, pick **Google Search Console API**, then **Add**.
+   (Or turn on *Project Settings → Show "appsscript.json"* and paste [`appsscript.json`](appsscript.json).)
+4. At the top of `Code.gs`, set `CONFIG.SITE_URL` to the Search Console property:
+   `sc-domain:orbitalx.com` for a Domain property, or `https://orbitalx.com/` for a URL-prefix one.
+5. Save, reload the sheet. An **SEO tracking** menu appears.
+6. Click **SEO tracking → Test Search Console connection** and approve the permissions.
+   The Google account you approve with must have access to the property in Search Console.
+   The alert lists your properties, so you can copy the exact `SITE_URL`.
+
+## Use
+
+- **Check all rows**: refreshes every row with a URL.
+- **Check selected rows**: refreshes only the rows you've highlighted.
+- **Turn on daily auto-check**: refreshes the current tab every morning, so the
+  numbers keep filling in as the after-window grows. **Turn off** removes it.
+
+## Notes
+
+- **Every changed row needs an `Updated on` date.** Rows where only the meta
+  description changed need one too; rows without a date show `No "Updated on" date`.
+- Search Console data lags ~2–3 days, so a change made today shows
+  `Waiting for data` for the first few days. Treat anything under 14 days as an
+  early read; 28 days is the reliable comparison.
+- A URL is matched with or without a trailing slash. Query strings are ignored.
+- Before/after compares calendar windows, so seasonality, algorithm updates and
+  other site changes also show up in the numbers. CTR and position tell you
+  more about a title/meta change than raw clicks do.
+- If your column headers differ, change `URL_HEADER` / `CHANGE_DATE_HEADER` in `CONFIG`.
