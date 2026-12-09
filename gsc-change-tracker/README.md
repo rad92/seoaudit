@@ -21,8 +21,9 @@ Columns it adds at the right of the sheet (only if they are missing):
 
 1. In the Google Sheet: **Extensions → Apps Script**.
 2. Replace the contents of `Code.gs` with [`Code.gs`](Code.gs) from this folder.
-3. On the left, click **Services ＋**, pick **Google Search Console API**, then **Add**.
-   (Or turn on *Project Settings → Show "appsscript.json"* and paste [`appsscript.json`](appsscript.json).)
+3. Turn on *Project Settings (⚙) → Show "appsscript.json" manifest file in editor*,
+   then replace `appsscript.json` with [`appsscript.json`](appsscript.json) from this folder.
+   It grants the Search Console read-only permission the script needs.
 4. At the top of `Code.gs`, set `CONFIG.SITE_URL` to the Search Console property:
    `sc-domain:orbitalx.com` for a Domain property, or `https://orbitalx.com/` for a URL-prefix one.
 5. Save, reload the sheet. An **SEO tracking** menu appears.
@@ -48,4 +49,6 @@ Columns it adds at the right of the sheet (only if they are missing):
 - Before/after compares calendar windows, so seasonality, algorithm updates and
   other site changes also show up in the numbers. CTR and position tell you
   more about a title/meta change than raw clicks do.
+- If a row shows an error like *"Google Search Console API has not been used in
+  project …"*, open the link in that message and click **Enable**, then run again.
 - If your column headers differ, change `URL_HEADER` / `CHANGE_DATE_HEADER` in `CONFIG`.

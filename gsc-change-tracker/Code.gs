@@ -182,13 +182,13 @@ function query_(url, startDate, endDate) {
   // Match the URL with or without a trailing slash.
   const base = url.replace(/[?#].*$/, '').replace(/\/+$/, '');
   const regex = '^' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/?$';
-  const res = SearchConsole.Searchanalytics.query({
+  const res = gsc_('sites/' + encodeURIComponent(CONFIG.SITE_URL) + '/searchAnalytics/query', {
     startDate, endDate,
     type: CONFIG.SEARCH_TYPE,
     dimensions: ['page'],
     dimensionFilterGroups: [{ filters: [{ dimension: 'page', operator: 'includingRegex', expression: regex }] }],
     rowLimit: 10,
-  }, CONFIG.SITE_URL);
+  });
 
   let clicks = 0, impressions = 0, posWeighted = 0;
   (res.rows || []).forEach(r => {
@@ -201,6 +201,22 @@ function query_(url, startDate, endDate) {
     ctr: impressions ? clicks / impressions : '',
     position: impressions ? posWeighted / impressions : '',
   };
+}
+
+/** Calls the Search Console API (GET without body, POST with body). */
+function gsc_(path, body) {
+  const opts = {
+    method: body ? 'post' : 'get',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true,
+  };
+  if (body) { opts.contentType = 'application/json'; opts.payload = JSON.stringify(body); }
+  const resp = UrlFetchApp.fetch('https://www.googleapis.com/webmasters/v3/' + path, opts);
+  const json = JSON.parse(resp.getContentText() || '{}');
+  if (resp.getResponseCode() >= 300) {
+    throw new Error((json.error && json.error.message) || ('HTTP ' + resp.getResponseCode()));
+  }
+  return json;
 }
 
 // ---------------------------------------------------------------- triggers
@@ -223,7 +239,7 @@ function removeDailyTrigger(silent) {
 function dailyCheck_() { checkAllRows(); }
 
 function testConnection() {
-  const sites = (SearchConsole.Sites.list().siteEntry || []).map(s => `${s.siteUrl}  (${s.permissionLevel})`);
+  const sites = (gsc_('sites').siteEntry || []).map(s => `${s.siteUrl}  (${s.permissionLevel})`);
   const ok = sites.some(s => s.startsWith(CONFIG.SITE_URL + ' '));
   SpreadsheetApp.getUi().alert(
     (ok ? `✅ "${CONFIG.SITE_URL}" found.` : `⚠️ "${CONFIG.SITE_URL}" is not in your properties. Set CONFIG.SITE_URL to one of these:`) +
