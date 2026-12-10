@@ -169,6 +169,40 @@ Several of these are `/en-us/` URLs losing traffic as they are redirected, which
 - Competitor and alternative pages: "[competitor] alternatives", "One Click LCA vs [competitor]". You already have `/compare-leading-lca-epd-tools-for-manufacturers-*` URLs, but they rank #45–69. Make them indexable, substantive and internally linked.
 - Use Semrush **Keyword Gap** against the main LCA-software competitors in each market to size these.
 
+### 3.5b New keyword targets (not ranking today), added 10 Dec 2026
+Volumes are Google Ads monthly searches (US / UK) from DataForSEO, and KD is DataForSEO keyword difficulty (0–100). "Not ranking" means the keyword isn't in the Semrush US top 100. UK rankings weren't checked. The full list is in the spreadsheet tabs "New Keyword Targets" (63 keywords) and "Competitor Gap" (258 keywords where Ecochain, EC3/buildingtransparency.org or 2050 Materials rank in the top 30 and One Click LCA doesn't).
+
+| Cluster | Keyword | US | UK | KD | CPC | Page / action |
+|---|---|---|---|---|---|---|
+| Commercial | carbon accounting software | 260 | 110 | 14 | $40 | New solution page |
+| Commercial | life cycle costing / LCC analysis | 780 | 290 | 17 | $5 | Optimise existing life-cycle-costing product page |
+| Commercial | lca certification | 320 | 40 | 18 | $9 | Academy certification landing page |
+| Commercial | lca consultant / LCA services | 460 | 50 | 0–3 | $19–41 | Experts / partner services page |
+| Commercial | whole building lca | 40 | 10 | 0 | $39 | WBLCA page (LEED v5, Buy Clean) |
+| Competitors | ecoinvent | 590 | 390 | 4 | $5 | "ecoinvent data in One Click LCA" |
+| Competitors | openlca | 480 | 260 | 10 | $18 | Comparison page |
+| Competitors | simapro | 320 | 320 | 3 | $11 | SimaPro brand page on main site |
+| Competitors | ec3 tool / tally lca / athena | 70 / 50 / 30 | – | 0–10 | $8–19 | Alternative pages |
+| Standards | pas 2080 | 20 | **1,300** | 4 | – | Main-site guide (only the help article ranks, #10) |
+| Standards | ghg protocol | 1,300 | 1,000 | 28 | $11 | Guide |
+| Standards | iso 14040/44, 14067, 14025, 14064 | 170–320 each | 110–480 | 1–21 | $6–10 | Standards hub |
+| Standards | tm65 / part z | 210 / 210 | 260 / 110 | 0 / 5 | – | UK regulation guides |
+| Standards | csrd reporting / esrs e1 | 480 / 70 | 390 / 70 | 29 / 0 | $13 | CSRD cluster |
+| Glossary | global warming potential | **9,900** | 1,600 | 27 | $6 | Glossary pillar |
+| Glossary | cradle to grave / to cradle / to gate | **8,100** / 1,600 / 210 | 4,400 / 480 / 140 | 4 / 34 / 4 | – | Glossary pages |
+| Glossary | life cycle impact assessment / life cycle inventory* | 33,100* / 12,100* | 4,400 / 5,400 | 24 / 33 | – | Glossary (*Ads groups variants, so verify in Semrush) |
+| Glossary | biogenic | 2,400 | – | 1 | $18 | Main-site guide (2050 Materials #6) |
+| Materials | sustainable building materials | 2,900 | 390 | 23 | $9 | Hub built on database data |
+| Materials | low carbon steel / green steel | 2,400 / 1,000 | 880 / 390 | 13 / 5 | $5 | Steel decarbonisation guide |
+| Materials | how to calculate a product carbon footprint | 6,600 | – | 63 | $7 | How-to guide linked to PCF software |
+| Materials | decarbonization | 3,600 | 320 | 26 | $17 | Explainer |
+| Materials | environmental impact of concrete (~15 variants) | 320 each | 70 | 27 | – | Concrete carbon guide |
+| Certifications | leed v5 | 590 | 40 | 25 | $4 | Optimise existing /en-us/certifications/leed-v5 |
+| Certifications | well building standard / fitwel | 880 / 590 | 320 / 110 | 10 / 0 | $3–5 | Certification pages |
+| Certifications | declare label / health product declaration | 260 / 170 | – | 0 / 5 | $3–7 | EPD vs HPD vs Declare explainer |
+
+**Head terms owned by competitors:** "lca" (33.1K, Ecochain #2), "epd" (22.2K, Ecochain #21), "what is lca / life cycle assessment" (1.6K each, Ecochain #3–4), "epd documents / how to get an EPD" (EC3 #2–12). The existing LCA and EPD pillars should target these head terms in their titles and H1s.
+
 ### 3.6 AI search (AIO / LLM visibility)
 - 85% of ranked keywords show an AI Overview. Semrush's "LLM Prompts" column shows `/` (24 prompts), `/en/…/calgreen` (17), `guide-to-epds` (12) and `/en-us/` (7) being cited.
 - Put concise definitions near the top of articles, use question H2s, add tables of standards and limits, and show named authors with credentials. The articles already carry author Person schema, which is good. Original data ("2026 Carbon Experts Report", database stats like "270,836+ datapoints") is what LLMs cite, so give each statistic its own linkable page or section.
