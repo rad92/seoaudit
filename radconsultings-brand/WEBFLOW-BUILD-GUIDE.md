@@ -121,7 +121,7 @@ Make **Navbar**, **Footer** and **CTA section** into Webflow Components so they'
 
 ## 8. Before launch: replace placeholders
 
-- [ ] Hero stats marked `*`, case study numbers and testimonial are **sample content**: replace with real results or remove
+- [ ] Hero stats (check you can stand behind them), case study numbers and testimonial are **sample content**: replace with real results or remove
 - [ ] Client logo placeholders
 - [ ] Pricing (`$X,XXX`)
 - [ ] Email address `hello@radconsultings.com` (set it up or change it)
