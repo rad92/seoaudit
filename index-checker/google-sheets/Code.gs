@@ -644,12 +644,12 @@ function suggest_(r) {
   }
   if (idx === 'BLOCKED_BY_HTTP_HEADER') {
     return S('Noindex HTTP header', 'High',
-      'The server sends an "X-Robots-Tag: noindex" header. Remove it in the server, CDN or hosting config, then request indexing. ' +
+      'Google received an "X-Robots-Tag: noindex" header. Remove it in the server, CDN or hosting config, then request indexing. ' +
       'If it is intentional, remove the URL from the sitemap.');
   }
   if (idx === 'BLOCKED_BY_META_TAG' || /noindex/.test(cs)) {
     return S('Noindex tag', 'High',
-      'The page has a noindex meta tag. If it should be in Google, remove it (check the page/CMS/SEO plugin settings, ' +
+      'Google found a noindex meta tag on the page. If it should be in Google, remove it (check the page/CMS/SEO plugin settings, ' +
       'e.g. "Discourage search engines" or a per-page "noindex" toggle), then request indexing. If noindex is intentional, remove it from the sitemap.');
   }
   if (fetch === 'NOT_FOUND' || /not found \(404\)|\b404\b/.test(cs) && !/soft 404/.test(cs)) {
@@ -758,6 +758,14 @@ function applySuggestion_(r) {
     return;
   }
   let priority = s.priority, action = s.action;
+  if (priority === 'High') {
+    // These come from Google's last crawl, not the live page: the problem may already be fixed.
+    const crawled = r['Last Crawl'] instanceof Date
+      ? 'Google saw this on its last crawl (' + Utilities.formatDate(r['Last Crawl'], Session.getScriptTimeZone(), 'yyyy-MM-dd') + ')'
+      : 'Google saw this on its last crawl';
+    action += ' ' + crawled + '. If the live page is already fixed, open GSC Link → "Test live URL" to confirm, then "Request indexing"' +
+      ' (and purge the page in your CDN cache, e.g. Cloudflare, if you use one).';
+  }
   if (r['In Sitemap'] === 'No' && s.issue !== 'Indexed') {
     // URL was taken out of the sitemap: usually deliberate, so lower the priority.
     priority = priority ? 'Low' : '';
