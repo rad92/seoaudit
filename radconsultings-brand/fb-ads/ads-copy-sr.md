@@ -42,10 +42,10 @@ U Ads Manageru dodajte obe slike u isti oglas („Placement asset customization"
 >
 > Rešenje nije više reklama, nego da vaš sajt postane izvor koji AI navodi u odgovoru.
 >
-> Naš priručnik „Neka vas AI citira" pokazuje tačno kako:
-> • kako da pišete direktne odgovore koje AI preuzima
-> • kako da složite naslove i tekst da AI lako „pročita" stranicu
-> • kako da usaglasite podatke o brendu na svim mestima na internetu
+> Naš priručnik „Neka vas AI citira" pokazuje tačno kako da:
+> • pišete direktne odgovore koje AI preuzima
+> • složite naslove i tekst da AI lako „pročita" stranicu
+> • usaglasite podatke o brendu na svim mestima na internetu
 >
 > 👉 Pošaljite poruku za cenu i sadržaj.
 
