@@ -124,6 +124,6 @@ Make **Navbar**, **Footer** and **CTA section** into Webflow Components so they'
 - [ ] Hero stats (check you can stand behind them), case study numbers and testimonial are **sample content**: replace with real results or remove
 - [ ] Client logo placeholders
 - [ ] Pricing (`$X,XXX`)
-- [ ] Email address `hello@radconsultings.com` (set it up or change it)
+- [ ] Email address `office@radconsultings.com` (set it up or change it)
 - [ ] Connect form / booking tool (Webflow Forms, Calendly, HubSpot)
 - [ ] Add Google Analytics 4 + Search Console, submit the sitemap
