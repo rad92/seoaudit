@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title>RadConsultings · FB oglasi · SR</title>
+<style>
+@font-face { font-family: "Space Grotesk"; src: url("SpaceGrotesk-Variable.woff2") format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "Inter"; src: url("Inter-Variable.woff2") format("woff2"); font-weight: 100 900; }
+:root { --blue:#2F5BFF; --ink:#0B1222; --lime:#C6F36B; --slate:#5A6378; --mist:#F3F5FA; --line:#E2E6EF; --red:#C8372D; --green:#1E8A4C; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #888; font-family: "Inter", sans-serif; }
+.ad { width: 1080px; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 80px; margin: 40px; }
+.f45 { height: 1350px; }
+.f916 { height: 1920px; padding: 150px 80px 240px; } /* safe zones for Stories/Reels UI */
+.dark { background: var(--ink); color: #fff; }
+.light { background: #fff; color: var(--ink); }
+.blue { background: var(--blue); color: #fff; }
+.logo { height: 56px; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.chip { font-family: "Space Grotesk"; font-weight: 700; font-size: 24px; letter-spacing: .12em; text-transform: uppercase; padding: 12px 22px; border-radius: 999px; }
+.chip.lime { background: var(--lime); color: var(--ink); }
+.chip.outline { border: 2px solid currentColor; opacity: .85; }
+h1 { font-family: "Space Grotesk"; font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; }
+.h-xl { font-size: 96px; }
+.h-l { font-size: 80px; }
+.lime-t { color: var(--lime); }
+.blue-t { color: var(--blue); }
+.sub { font-size: 36px; line-height: 1.35; }
+.grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; }
+.product { font-family: "Space Grotesk"; font-weight: 700; font-size: 34px; }
+.product small { display: block; font-family: "Inter"; font-weight: 500; font-size: 24px; opacity: .75; margin-top: 6px; }
+.cta { background: var(--lime); color: var(--ink); font-family: "Space Grotesk"; font-weight: 700; font-size: 32px; padding: 22px 34px; border-radius: 18px; white-space: nowrap; }
+.src { font-size: 22px; opacity: .7; }
+
+/* Ad 1: chat */
+.chat { display: flex; flex-direction: column; gap: 26px; margin: 50px 0; }
+.bubble { border-radius: 30px; padding: 30px 36px; font-size: 34px; line-height: 1.35; max-width: 86%; }
+.bubble.me { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 8px; }
+.bubble.ai { align-self: flex-start; background: #1B2438; color: #E8ECF5; border-bottom-left-radius: 8px; }
+.ai .who { font-family: "Space Grotesk"; font-weight: 700; color: var(--lime); font-size: 26px; margin-bottom: 10px; }
+.opt { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.opt .n { width: 44px; height: 44px; border-radius: 12px; background: #2A3450; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px; flex: none; }
+.opt .bar { height: 22px; border-radius: 11px; background: #3A4563; }
+.opt .you { background: var(--lime); color: var(--ink); font-family: "Space Grotesk"; font-weight: 700; padding: 8px 18px; border-radius: 12px; font-size: 30px; }
+
+/* Ad 2: stat */
+.stat-row { display: flex; align-items: flex-end; gap: 60px; margin: 40px 0 30px; }
+.stat .n { font-family: "Space Grotesk"; font-weight: 700; font-size: 230px; line-height: .9; letter-spacing: -0.05em; }
+.stat .l { font-size: 28px; margin-top: 16px; max-width: 360px; line-height: 1.3; }
+.bars { display: flex; flex-direction: column; gap: 22px; margin: 10px 0 40px; }
+.brow { display: flex; align-items: center; gap: 20px; font-size: 28px; }
+.brow .b { height: 54px; border-radius: 10px; }
+
+/* Ad 3: product */
+.stack { position: relative; height: 640px; margin: 40px 0; }
+.stack img { position: absolute; width: 400px; border-radius: 14px; box-shadow: 0 30px 70px rgba(11,18,34,.35); }
+.stack .p1 { left: 50%; top: 0; transform: translateX(-50%) rotate(0deg); z-index: 3; width: 440px; }
+.stack .p2 { left: 40px; top: 70px; transform: rotate(-9deg); z-index: 1; }
+.stack .p3 { right: 40px; top: 70px; transform: rotate(9deg); z-index: 2; }
+.pills { display: flex; flex-wrap: wrap; gap: 16px; }
+.pill { background: var(--mist); border-radius: 999px; padding: 14px 26px; font-size: 28px; font-weight: 600; }
+.pill b { color: var(--blue); }
+
+/* Ad 4: mismatch */
+.cards { display: flex; flex-direction: column; gap: 22px; margin: 44px 0; }
+.card { background: #fff; color: var(--ink); border-radius: 26px; padding: 28px 34px; display: flex; justify-content: space-between; align-items: center; font-size: 32px; }
+.card .src2 { font-weight: 600; }
+.card .v { font-family: "Space Grotesk"; font-weight: 700; font-size: 40px; }
+.card .v.bad { color: var(--red); }
+.card .v.ok { color: var(--green); }
+.verdict { background: var(--ink); color: #fff; border-radius: 26px; padding: 30px 34px; font-size: 34px; line-height: 1.35; }
+.verdict b { color: var(--lime); }
+
+.f916 .stack { height: 780px; }
+.f916 .stack .p1 { width: 520px; } .f916 .stack img { width: 460px; }
+.f916 .stat .n { font-size: 260px; }
+.f916 .bubble { font-size: 38px; }
+.f916 .card { font-size: 34px; padding: 34px; }
+</style>
+</head>
+<body>
+
+<!-- ===== AD 1 · Da li vas AI pominje? ===== -->
+<template id="ad1">
+  <div class="top"><img class="logo" src="../../logo/radconsultings-logo-reversed.svg"><span class="chip lime">Mini-kurs</span></div>
+  <div class="grow">
+    <h1 class="h-l">Kada kupac pita AI,<br>da li <span class="lime-t">pominje vas?</span></h1>
+    <div class="chat">
+      <div class="bubble me">Koga da angažujem za renoviranje stana u Beogradu?</div>
+      <div class="bubble ai"><div class="who">✦ AI asistent</div>Evo tri firme sa odličnim ocenama:
+        <div class="opt"><span class="n">1</span><span class="bar" style="width:300px"></span></div>
+        <div class="opt"><span class="n">2</span><span class="you">Vaša firma?</span></div>
+        <div class="opt"><span class="n">3</span><span class="bar" style="width:240px"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom"><div class="product">Neka vas AI citira<small>GEO/AEO priručnik · PDF · 9 modula</small></div><span class="cta">Pošaljite poruku</span></div>
+</template>
+
+<!-- ===== AD 2 · 15% → 8% ===== -->
+<template id="ad2">
+  <div class="top"><img class="logo" src="../../logo/radconsultings-logo-color.svg"><span class="chip outline" style="color:var(--blue)">Podaci, ne priče</span></div>
+  <div class="grow">
+    <h1 class="h-l">Google sve češće<br><span class="blue-t">sam odgovara.</span><br>Klikovi padaju.</h1>
+    <div class="stat-row">
+      <div class="stat"><div class="n" style="color:#A3AABB">15%</div><div class="l">poseta sa klikom na klasičan rezultat, <b>bez</b> AI rezimea</div></div>
+      <div class="stat"><div class="n blue-t">8%</div><div class="l">poseta sa klikom na klasičan rezultat, <b>sa</b> AI rezimeom</div></div>
+    </div>
+    <p class="sub"><b>Rešenje:</b> postanite izvor koji AI navodi u odgovoru.</p>
+  </div>
+  <div class="bottom"><div><div class="product">Neka vas AI citira<small style="opacity:.6">GEO/AEO priručnik · PDF</small></div><div class="src" style="margin-top:14px">Izvor: Pew Research Center, jul 2025.</div></div><span class="cta" style="background:var(--ink);color:#fff">Pošaljite poruku</span></div>
+</template>
+
+<!-- ===== AD 3 · Proizvod ===== -->
+<template id="ad3">
+  <div class="top"><img class="logo" src="../../logo/radconsultings-logo-color.svg"><span class="chip lime">Novo</span></div>
+  <h1 class="h-l" style="margin-top:50px">Priručnik da vas<br><span class="blue-t">AI preporučuje</span> kupcima</h1>
+  <div class="stack">
+    <img class="p2" src="../assets/sr-p-06.png"><img class="p3" src="../assets/sr-p-08.png"><img class="p1" src="../assets/sr-p-01.png">
+  </div>
+  <div class="pills"><span class="pill"><b>9</b> modula</span><span class="pill">Primeri pre i posle</span><span class="pill">Kontrolne liste</span><span class="pill">Plan za <b>30</b> dana</span></div>
+  <div class="grow"></div>
+  <div class="bottom"><div class="product">PDF · 19 strana<small style="opacity:.6">Bez tehničkog žargona</small></div><span class="cta" style="background:var(--blue);color:#fff">Pošaljite poruku</span></div>
+</template>
+
+<!-- ===== AD 4 · Neusklađeni podaci ===== -->
+<template id="ad4">
+  <div class="top"><img class="logo" src="../../logo/radconsultings-logo-reversed.svg"><span class="chip lime">Najčešća greška</span></div>
+  <div class="grow">
+    <h1 class="h-l">Vaš sajt kaže 2009.<br>Google profil kaže 2011.</h1>
+    <div class="cards">
+      <div class="card"><span class="src2">Sajt · osnovani</span><span class="v ok">2009.</span></div>
+      <div class="card"><span class="src2">Google profil · osnovani</span><span class="v bad">2011.</span></div>
+      <div class="card"><span class="src2">Direktorijum · naziv</span><span class="v bad">„Nova Dent”</span></div>
+    </div>
+    <div class="verdict">Za AI to su <b>dve nesigurne firme</b>, a nesigurne izvore preskače. Ovo popravljate u Modulu 1.</div>
+  </div>
+  <div class="bottom"><div class="product">Neka vas AI citira<small>GEO/AEO priručnik · PDF</small></div><span class="cta">Pošaljite poruku</span></div>
+</template>
+
+<div id="out"></div>
+<script>
+const specs = [['ad1','dark'],['ad2','light'],['ad3','light'],['ad4','blue']];
+const out = document.getElementById('out');
+for (const fmt of ['f45','f916']) for (const [id, theme] of specs) {
+  const d = document.createElement('div'); d.className = `ad ${fmt} ${theme}`; d.id = `${id}-${fmt}`;
+  d.appendChild(document.getElementById(id).content.cloneNode(true)); out.appendChild(d);
+}
+</script>
+</body>
+</html>
