@@ -169,3 +169,26 @@
   3. It sits between two existing posts and links them into a sequence: define ICP (icp-sales) → score accounts on fit (new) → score leads on engagement (b2b-lead-scoring). That builds topical depth instead of splitting it.
 - **Keyword:** the phrasing is prompt-style. Check "icp scoring", "icp fit score", "account scoring" and "account fit score" in Semrush and use the strongest as the primary.
 - **Guard:** don't use "lead scoring" in the title or H1, and don't re-explain what an ICP is (link icp-sales). Cover only behavioral/intent scoring as "next step", linking b2b-lead-scoring.
+
+---
+
+## Addendum 5 (2026-12-14): "How to develop sales leads" vs three existing posts
+
+**Verdict: ❌ Don't write a new article. It would cannibalize /tactics/generating-sales-leads/. Refresh that post to own both phrasings instead.**
+
+**Search intent check (US results, 2026-12-14):** 6 of the top 10 URLs are identical for "how to develop sales leads" and "how to generate sales leads" (Salesforce, LinkedIn, Belkins, Leadfeeder, skillsandbusinesshub, the same YouTube video). The #1 result for "develop" is titled "Strategies for Sales Teams to *Generate* Leads". Google treats them as one query.
+
+| Existing post | What it covers (live scan) | Overlap with "how to develop sales leads" |
+|---|---|---|
+| /tactics/generating-sales-leads/ ("Generating Sales Leads: Proven Strategies…", ~3,750 words) | Sales lead and funnel definitions; challenges; ways for reps to generate leads (cold calling, cold email, social selling, referrals, content/SEO); **"How to Build an Effective Process for Generating Sales Leads?" in 6 steps**; FAQs | 🔴 **Direct.** Same intent and already a step-by-step "how to". A new post would compete head-on. |
+| /tactics/ultimate-guide-lead-generation/ ("The Ultimate Guide to Lead Generation", ~4,050 words, David Kreiger) | Broad pillar: what a lead and lead gen are, ICP, types of lead gen, building and scrubbing an outbound calling list, timelines | 🟡 **Partial.** Targets the head term "lead generation"; its ICP → list → calling steps overlap a how-to, but the primary keyword differs. |
+| /tactics/building-a-lead-generation-campaign/ ("A Beginner's Guide to Building a Lead Generation Campaign", ~2,050 words; 118 keywords in Semrush) | Campaign planning: objectives, strategies, stack, capturing and qualifying leads by funnel stage | 🟢 **Low.** "Campaign" intent, a different query. Leave it alone. |
+
+(Related: /tactics/generating-b2b-leads/ "5 Ways to Generate High-Quality B2B Leads", the survivor of the lead-gen tips cluster, 2.0% of traffic. It's a strategies list, not a process.)
+
+**What to do instead:** refresh /tactics/generating-sales-leads/ in place. It doesn't appear among Semrush's top-100 traffic pages, so it's underperforming despite its length.
+- Retitle for the query: e.g. **"How to Generate Sales Leads: A 6-Step Process (+ Strategies That Work)"**. Use "develop" naturally in the intro and in one H2 or FAQ ("How do you develop sales leads?"). No separate page is needed for the synonym.
+- Lead with the 6-step process (currently the third section) and add SalesRoads proof (AchieveIt 937 appointments, Parker Hannifin 541 SQLs, the 14+-source list building).
+- Add dates (published and updated), fix the empty "Add Your Heading Text Here" H2, and update the meta description (the current one is 205 characters).
+- Link to /tactics/generating-b2b-leads/ for strategies, /tactics/building-a-lead-generation-campaign/ for campaign planning, and /lead-generation-services/ as the service.
+- Keep /tactics/ultimate-guide-lead-generation/ as the broad "lead generation" pillar and link to it, but don't add "sales leads" how-to sections there.
