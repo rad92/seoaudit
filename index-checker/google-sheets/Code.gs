@@ -68,6 +68,11 @@ function onOpen() {
     .addSeparator()
     .addItem('+ Add client tab', 'addClientTab')
     .addSeparator()
+    .addItem('✎ AI: suggest content & links: this tab', 'aiGenerateCurrentTab')
+    .addItem('✎ AI: suggest content & links: all clients', 'aiGenerateAll')
+    .addItem('✎ AI: check progress', 'aiCheckProgress')
+    .addItem('✎ AI: set Claude API key', 'aiSetApiKey')
+    .addSeparator()
     .addItem('Schedule weekly run (Mondays 7:00 CET/CEST)', 'scheduleWeekly')
     .addItem('Slack: set up / change webhook', 'setSlackWebhook')
     .addItem('Slack: send summary now', 'sendSlackSummaryNow')
@@ -196,6 +201,9 @@ function continueRun() {
     PropertiesService.getDocumentProperties().deleteProperty(STATE_KEY);
     if (state.notify && slackWebhook_()) {
       try { postSlackSummary_(ss, state); } catch (e) { console.error('Slack post failed: ' + e.message); }
+    }
+    if (state.notify && !state.fatal && !state.sitemapsOnly && typeof aiAfterWeeklyRun_ === 'function') {
+      try { aiAfterWeeklyRun_(); } catch (e) { console.error('AI suggestions not queued: ' + e.message); }
     }
     if (state.fatal) {
       alert_('Index Checker stopped', state.fatal);
@@ -432,7 +440,7 @@ function mergeRows_(rows, sitemapUrls) {
 
 // ───────────────────────────── Sheet I/O ─────────────────────────────
 function isClientSheet_(name) {
-  return name !== CFG.SUMMARY && name !== ACTION_PLAN && name !== HISTORY && !/^[_#]/.test(name);
+  return name !== CFG.SUMMARY && name !== ACTION_PLAN && name !== HISTORY && name !== 'Content Suggestions' && !/^[_#]/.test(name);
 }
 
 function clientSheetNames_() {

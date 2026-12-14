@@ -5,7 +5,10 @@ A Google Sheet that, **every Monday at 7:00 (CET/CEST)**:
 2. asks Google Search Console whether every URL is indexed,
 3. suggests what to do about the URLs that aren't,
 4. compares the results with last week,
-5. posts a summary to Slack:
+5. posts a summary to Slack,
+6. *(optional)* has Claude read the articles that aren't indexed and suggest content updates and internal links. See [AI content & internal-link suggestions](#ai-content--internal-link-suggestions).
+
+The Slack summary looks like this:
 
 > **Weekly index check · Mon 14 Dec 2026**
 > • 12 links on **OX** are not indexed (5 newly indexed since last week). Check full report [here](#) *(opens that client's tab)*
@@ -20,6 +23,7 @@ There's nothing to install. Everything runs inside Google Sheets and Google's ow
 |---|---|
 | `Index-Checker-Template.xlsx` | The workbook to upload to Google Drive (only needed for a new sheet) |
 | `Code.gs` | The script |
+| `AI.gs` | Optional: the AI content & internal-link suggestions |
 | `appsscript.json` | Script settings: permissions and time zone |
 
 ---
@@ -241,6 +245,9 @@ To check it: in Apps Script, click the **⏰ Triggers** icon in the far-left bar
 | Slack: set up / change webhook | Connects or changes the Slack channel |
 | **Slack: send summary now** | Posts the summary to Slack right away |
 | Slack: turn off | Stops Slack posts. The Monday check still runs |
+| ✎ AI: suggest content & links: this tab / all clients | Has Claude suggest content updates and internal links for not-indexed pages ([details](#ai-content--internal-link-suggestions)) |
+| ✎ AI: check progress | Shows whether suggestions are still being generated |
+| ✎ AI: set Claude API key | Saves or changes the Claude API key |
 | ■ Stop a run in progress | Cancels a run. Results so far are kept |
 
 ### Client tab columns
@@ -284,6 +291,92 @@ Don't add your own columns to the right of the table. Rows get re-ordered, so th
 3. Log what you did in **Notes**.
 4. **Resubmit sitemap**, and use **GSC Link → Request indexing** for key pages.
 5. The next Monday's Slack post shows how many got indexed.
+
+---
+
+## AI content & internal-link suggestions
+
+For pages Google won't index because of **content or crawling** (not technical errors), the sheet can ask Claude, Anthropic's AI, to read each article and suggest:
+- **Content updates:** what to add, rewrite, cut or merge, and why, tied to the article's own sections.
+- **A better title and meta description.**
+- **Internal links TO the page:** which of the client's *indexed* pages should link to it, with anchor text and where the link fits. This is the most effective way to get Google to recrawl a page.
+- **Internal links FROM the page:** which indexed pages it should link out to.
+
+**Which pages:** URLs in the sitemap with Indexed? = No and one of these issues:
+- *Crawled, not indexed*
+- *Discovered, not crawled yet*
+- *Unknown to Google*
+- *Google chose a different canonical*
+- *Duplicate, no canonical*
+- *Noindex tag / header*
+
+404s, server errors, redirects and robots.txt blocks are skipped, because they need a technical fix first.
+
+**Built-in checks:**
+- Every suggested link is checked against the client's real list of indexed URLs. Links to pages that don't exist are dropped.
+- Inbound suggestions are dropped if the source page already links to the article.
+- If the live page still has `noindex` or a canonical pointing elsewhere, Claude says so first.
+- An article is redone at most once every 30 days, so you don't pay twice for the same advice.
+
+### What it costs
+You pay Anthropic for usage. There's no subscription.
+- **About $0.05–0.15 per article.** The sheet uses the Batch API, which is half price.
+- **Default limit:** up to 15 articles per client per run.
+- **Example:** 4 clients × 15 articles is at most about $5–9 in a week, and much less in later weeks, because only new or failed articles are sent again.
+- To change the limits, edit `PER_CLIENT_LIMIT` and `REGENERATE_DAYS` at the top of `AI.gs`.
+
+### Setup (about 10 minutes)
+1. **Create a Claude API key:**
+   1. Go to **https://console.anthropic.com** and sign up or sign in. This is a separate account from a claude.ai chat subscription.
+   2. Go to **Settings → Billing** and add a payment method, or buy some credits (e.g. $10).
+   3. Go to **Settings → API keys → Create key**, name it `Index Checker`, and copy the key (`sk-ant-…`). It is shown only once.
+   4. Optional: under **Settings → Limits**, set a monthly spend limit.
+2. **Add the AI script:**
+   1. In the sheet, go to **Extensions → Apps Script**.
+   2. Click **+** next to *Files* → **Script** and name it `AI`. Apps Script adds `.gs` itself.
+   3. Delete the sample code, paste in the whole of `AI.gs`, and **save**.
+3. **Update `Code.gs`:** replace it with the new version (it adds the menu items and the Monday hook), then save. `appsscript.json` doesn't change.
+4. **Reload the sheet.** The **Index Checker** menu now has the **✎ AI** items.
+5. **Index Checker → ✎ AI: set Claude API key:** paste the key and click **OK**.
+   - The sheet tests the key with Anthropic before saving it.
+   - It's stored in the script's private settings, not in a cell, so people you share the sheet with can't see it.
+6. **Try it:**
+   1. Open a client tab and use **Index Checker → ✎ AI: suggest content & links: this tab**.
+   2. A **Content Suggestions** tab appears, with the rows marked *Generating…*.
+   3. Results are filled in automatically, usually within 15–60 minutes. You can close the sheet in the meantime.
+   4. **✎ AI: check progress** shows the status.
+
+**Every Monday:** if a key is set, suggestions are queued automatically after the weekly check, for newly qualifying pages only. When they're ready, Slack gets a note: *"📝 Content & internal-link suggestions ready for 3 pages on OX. Check them here"*. To turn this off, set `AUTO_AFTER_WEEKLY_RUN: false` at the top of `AI.gs`.
+
+### The Content Suggestions tab
+| Column | Meaning |
+|---|---|
+| **Client** | Click to open that client's tab |
+| **Status** | Dropdown: *To do → In progress → Done*. *Failed* rows are retried on the next run |
+| **Live robots / Words** | What the live page says now, and its length |
+| **Content score** | Claude's 1–10 rating for the page's search intent (red at 4 or below, yellow at 5–6) |
+| **Why it may not be indexed** | The main problem, and the page's topic or intent |
+| **Content updates** | Numbered, with priority: `[High] Section name: what to do` |
+| **Title / Meta description suggestion** | Optional rewrites |
+| **Add links TO this page (from)** | Which page to edit, the anchor text, and where the link goes |
+| **Add links FROM this page (to)** | Links to add inside this article |
+| **Notes** | Yours, kept between runs. The script also notes links it removed |
+
+**Workflow:**
+1. Add the inbound links first: they're quick, and they give Google a reason to recrawl.
+2. Then make the content updates.
+3. Set **Status = Done**.
+4. Request indexing in Search Console.
+5. The Monday check shows when the page gets indexed.
+
+Treat the suggestions as a well-informed first draft. Check facts before publishing, and don't add statistics you can't source.
+
+### If a row says Failed
+- **"The site's firewall blocked the script"**:
+  - Cloudflare, WP Engine or a security plugin rejected the request.
+  - Allow requests whose user agent contains `Google-Apps-Script` in the firewall, or skip that client.
+- **"Only N words could be read"**: the page builds its content with JavaScript, which the script can't run. That can also be a reason Google struggles with it.
+- **"Claude request errored / expired"**: temporary. It's retried automatically on the next run.
 
 ---
 
