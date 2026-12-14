@@ -189,6 +189,6 @@
 **What to do instead:** refresh /tactics/generating-sales-leads/ in place. It doesn't appear among Semrush's top-100 traffic pages, so it's underperforming despite its length.
 - Retitle for the query: e.g. **"How to Generate Sales Leads: A 6-Step Process (+ Strategies That Work)"**. Use "develop" naturally in the intro and in one H2 or FAQ ("How do you develop sales leads?"). No separate page is needed for the synonym.
 - Lead with the 6-step process (currently the third section) and add SalesRoads proof (AchieveIt 937 appointments, Parker Hannifin 541 SQLs, the 14+-source list building).
-- Add dates (published and updated), fix the empty "Add Your Heading Text Here" H2, and update the meta description (the current one is 205 characters).
+- Add dates (published and updated), fix the empty "Add Your Heading Text Here" H2, and update the meta description (the current one is 195 characters, so it gets cut off).
 - Link to /tactics/generating-b2b-leads/ for strategies, /tactics/building-a-lead-generation-campaign/ for campaign planning, and /lead-generation-services/ as the service.
 - Keep /tactics/ultimate-guide-lead-generation/ as the broad "lead generation" pillar and link to it, but don't add "sales leads" how-to sections there.
