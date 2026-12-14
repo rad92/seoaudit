@@ -27,7 +27,7 @@ U Ads Manageru dodajte obe slike u isti oglas („Placement asset customization"
 >
 > 👉 Pošaljite nam poruku i dobićete sve detalje.
 
-**Naslov:** Kada kupac pita AI, da li pominje vas?
+**Naslov:** Da li AI pominje vas?
 **Opis:** GEO/AEO priručnik · PDF
 **Dugme:** Pošalji poruku
 
@@ -49,7 +49,7 @@ U Ads Manageru dodajte obe slike u isti oglas („Placement asset customization"
 >
 > 👉 Pošaljite poruku za cenu i sadržaj.
 
-**Naslov:** Google sve češće sam odgovara
+**Naslov:** Klikovi sa Googla padaju
 **Opis:** Postanite izvor koji AI navodi
 **Dugme:** Pošalji poruku
 
@@ -72,7 +72,7 @@ U Ads Manageru dodajte obe slike u isti oglas („Placement asset customization"
 >
 > 👉 Pošaljite poruku i odmah šaljemo detalje za kupovinu.
 
-**Naslov:** Priručnik da vas AI preporučuje kupcima
+**Naslov:** Neka vas AI preporučuje
 **Opis:** PDF · 19 strana · [CENA]
 **Dugme:** Pošalji poruku
 
@@ -91,7 +91,7 @@ U Ads Manageru dodajte obe slike u isti oglas („Placement asset customization"
 >
 > 👉 Pošaljite poruku i saznajte kako da AI počne da vas preporučuje.
 
-**Naslov:** Da li vaši podaci svuda kažu isto?
+**Naslov:** Da li svuda piše isto?
 **Opis:** GEO/AEO priručnik · PDF
 **Dugme:** Pošalji poruku
 
