@@ -192,3 +192,24 @@
 - Add dates (published and updated), fix the empty "Add Your Heading Text Here" H2, and update the meta description (the current one is 195 characters, so it gets cut off).
 - Link to /tactics/generating-b2b-leads/ for strategies, /tactics/building-a-lead-generation-campaign/ for campaign planning, and /lead-generation-services/ as the service.
 - Keep /tactics/ultimate-guide-lead-generation/ as the broad "lead generation" pillar and link to it, but don't add "sales leads" how-to sections there.
+
+---
+
+## Addendum 6 (2026-12-16): /tactics/b2b-lead-generation/ vs /tactics/b2b-lead-generation-strategies/
+
+**Verdict: same topic, competing with each other (plus a third post). Not copied text, but the same keyword and the same format.**
+
+| Post | Title (live) | Body | Content |
+|---|---|---|---|
+| /tactics/b2b-lead-generation/ | "The Best 5 B2B Lead Generation Strategies That Work" | ~2,000 words | Fundamentals; 5 strategies (content, SEO, social, appointment setting, email); 5 challenges |
+| /tactics/b2b-lead-generation-strategies/ | "5 B2B Lead Generation Strategies that We'll Help You Land Sales" | ~1,300 words | Inbound vs outbound; 5 strategies (personalized cold outreach, LinkedIn social selling, referral partnerships, content, outsourcing) |
+| /tactics/generating-b2b-leads/ | "5 Ways to Generate High-Quality B2B Leads (2024 Update)" | ~750 words | **The same 5 strategy headings** as b2b-lead-generation-strategies |
+
+- **Wording:** almost no shared phrasing (1 shared 8-word phrase between the first two). The problem is the targeting: all three are "5 B2B lead generation strategies" listicles.
+- **Search check (US, 2026-12-16):** a site search for "b2b lead generation strategies" surfaces **/tactics/b2b-lead-generation/ as #1** for SalesRoads, while /tactics/b2b-lead-generation-strategies/ doesn't appear in the site's top 10. The page built for the keyword isn't the one the search index picks. Neither ranks in the top 10 for the keyword itself.
+- **The slug /b2b-lead-generation/ matches a different search:** "b2b lead generation" returns "What is B2B lead generation?" guides (Zendesk, ZoomInfo, SAP, Cognism). Only 1 URL overlaps with the "strategies" results.
+
+**Recommended fix (updates the earlier plan in §1.4 of the audit):**
+1. **One strategies page:** keep /tactics/generating-b2b-leads/ (2.0% of traffic and 61 keywords in the Oct Semrush export, the only one of the three with measurable traffic). Retitle it for "B2B lead generation strategies" and expand it with the best sections of the other two. 301 /tactics/b2b-lead-generation-strategies/ and /tactics/lead-generation-strategies/ into it.
+2. **Repurpose /tactics/b2b-lead-generation/** to match its slug: "What Is B2B Lead Generation? Process, Channels and Examples". Move its strategies section out (link to the strategies page instead), and 301 /tactics/b2b-lead-generation-meaning/ ("B2B Lead Generation Meaning [Quick Guide]") into it.
+3. Check GSC first (Performance → Pages) for each URL's clicks and queries, and keep the strongest URL if the data says otherwise.
