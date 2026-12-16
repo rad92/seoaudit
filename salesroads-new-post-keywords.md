@@ -213,3 +213,25 @@
 1. **One strategies page:** keep /tactics/generating-b2b-leads/ (2.0% of traffic and 61 keywords in the Oct Semrush export, the only one of the three with measurable traffic). Retitle it for "B2B lead generation strategies" and expand it with the best sections of the other two. 301 /tactics/b2b-lead-generation-strategies/ and /tactics/lead-generation-strategies/ into it.
 2. **Repurpose /tactics/b2b-lead-generation/** to match its slug: "What Is B2B Lead Generation? Process, Channels and Examples". Move its strategies section out (link to the strategies page instead), and 301 /tactics/b2b-lead-generation-meaning/ ("B2B Lead Generation Meaning [Quick Guide]") into it.
 3. Check GSC first (Performance → Pages) for each URL's clicks and queries, and keep the strongest URL if the data says otherwise.
+
+---
+
+## Addendum 7 (2026-12-16): /tactics/ultimate-guide-lead-generation/ vs the strategies posts. **Corrects Addendum 6, step 2.**
+
+**The ultimate guide is not a strategies post.** "The Ultimate Guide to Lead Generation" (~3,650 words, David Kreiger) is a broad *what-is + how-to* guide: what a lead and lead generation are, building an ICP (3 steps), types of lead gen, then an outbound list-building playbook (base list → scrubbing → "the perfect calling list" → testing). It shares 0 eight-word phrases with any of the three strategies posts and mentions "lead generation strategies" once. **No conflict with the strategies group.**
+
+**It does compete with the definitional posts.** "lead generation guide" returns *what is lead generation* guides (Salesforce, Zendesk, Leadfeeder, ZoomInfo), the same kind of results as "b2b lead generation" (ZoomInfo's guide appears in both). SalesRoads already has three pages for that intent:
+- /tactics/ultimate-guide-lead-generation/ ("The Ultimate Guide to Lead Generation")
+- /tactics/lead-generation/ ("Lead Generation Explained: From Basics to Strategies", ~1,350 words)
+- /tactics/b2b-lead-generation-meaning/ ("B2B Lead Generation Meaning [Quick Guide]", ~1,450 words)
+
+**Correction:** Addendum 6 suggested turning /tactics/b2b-lead-generation/ into a "What is B2B lead generation?" page. That would add a **fourth** definitional page. Don't do it.
+
+**Revised plan: two groups, one page each** (confirm survivors with GSC clicks and backlinks before redirecting):
+
+| Group | Keep | 301 into it |
+|---|---|---|
+| What is / how to do lead generation (guide) | /tactics/ultimate-guide-lead-generation/ (most complete, founder byline, unique list-building playbook). Add a short "What is B2B lead generation?" section and a strategies summary that links to the strategies page. | /tactics/lead-generation/, /tactics/b2b-lead-generation-meaning/ |
+| B2B lead generation strategies (listicle) | /tactics/generating-b2b-leads/ (2.0% of traffic, 61 keywords, Oct Semrush). Retitle for "B2B lead generation strategies" and fold in the best sections. | /tactics/b2b-lead-generation-strategies/, /tactics/lead-generation-strategies/, /tactics/b2b-lead-generation/ |
+
+The pillar targets "lead generation" / "what is (B2B) lead generation"; the strategies page targets "B2B lead generation strategies". Link them both ways, and both to /lead-generation-services/.
