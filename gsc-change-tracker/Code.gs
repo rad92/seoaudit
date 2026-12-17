@@ -28,7 +28,11 @@ const CONFIG = {
   CHANGE_DATE_HEADER: 'Updated on',
 
   WINDOW_DAYS: 28,               // max days compared on each side
-  DATA_LAG_DAYS: 3,              // Search Console data is ~2-3 days behind
+  // true  = include Google's newest, not-yet-final data, like the "Last 28 days"
+  //         view in Search Console (recent days may still be revised by a little).
+  // false = finalized data only (set DATA_LAG_DAYS to 3 then).
+  INCLUDE_FRESH_DATA: true,
+  DATA_LAG_DAYS: 1,              // newest day used = today minus this
   MIN_DAYS_FOR_VERDICT: 14,      // below this the status says "early read"
   SEARCH_TYPE: 'web',
 };
@@ -204,6 +208,7 @@ function query_(url, startDate, endDate) {
     dimensions: ['page'],
     dimensionFilterGroups: [{ filters: [{ dimension: 'page', operator: 'includingRegex', expression: regex }] }],
     rowLimit: 10,
+    dataState: CONFIG.INCLUDE_FRESH_DATA ? 'all' : 'final',
   });
 
   let clicks = 0, impressions = 0, posWeighted = 0;

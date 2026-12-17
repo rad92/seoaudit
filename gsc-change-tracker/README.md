@@ -42,8 +42,12 @@ Columns it adds at the right of the sheet (only if they are missing):
 
 - **Every changed row needs an `Updated on` date.** Rows where only the meta
   description changed need one too; rows without a date show `No "Updated on" date`.
-- Search Console data lags ~2–3 days, so a change made today shows
-  `Waiting for data` for the first few days. Treat anything under 14 days as an
+- By default the script includes Google's newest (not yet final) data and
+  stops 1 day back, matching Search Console's "Last 28 days" view. The newest
+  days can still shift a little. For finalized data only, set
+  `INCLUDE_FRESH_DATA: false` and `DATA_LAG_DAYS: 3`.
+- Right after a change, a row shows a 28-day baseline in the "before" columns
+  until the first day after the change is in Search Console. Treat anything under 14 days as an
   early read; 28 days is the reliable comparison.
 - A URL is matched with or without a trailing slash. Query strings are ignored.
 - Before/after compares calendar windows, so seasonality, algorithm updates and
