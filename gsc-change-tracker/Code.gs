@@ -8,6 +8,8 @@
  *   AFTER  = the N days after the change date (the change day is skipped)
  * N grows each day up to WINDOW_DAYS (28 by default) as new data arrives,
  * so the two windows are always the same length and directly comparable.
+ * Until the first "after" day is in Search Console, the "before" columns show
+ * a WINDOW_DAYS baseline instead; they switch to the matching window after that.
  *
  * Setup: see README.md in this folder.
  */
@@ -136,7 +138,20 @@ function run_(sheet, rowNumbers) {
       const afterEnd = Math.min(change + CONFIG.WINDOW_DAYS, lastAvailable);
       const days = afterEnd - afterStart + 1;
       if (days < 1) {
-        out[OUT.STATUS] = `Waiting for data (first data ~${fromDays_(afterStart + CONFIG.DATA_LAG_DAYS)})`;
+        // No "after" data yet: show a baseline of the WINDOW_DAYS before the
+        // change (ending at the last day Search Console has) so the row isn't empty.
+        const firstData = fromDays_(afterStart + CONFIG.DATA_LAG_DAYS);
+        const baseEnd = Math.min(change - 1, lastAvailable);
+        try {
+          const before = query_(url, fromDays_(baseEnd - CONFIG.WINDOW_DAYS + 1), fromDays_(baseEnd));
+          Object.assign(out, {
+            [OUT.CLICKS_B]: before.clicks, [OUT.IMPR_B]: before.impressions,
+            [OUT.CTR_B]: before.ctr, [OUT.POS_B]: before.position,
+          });
+          out[OUT.STATUS] = `Baseline only (${CONFIG.WINDOW_DAYS}d before change); after-data from ~${firstData}`;
+        } catch (e) {
+          out[OUT.STATUS] = 'Error: ' + (e && e.message ? e.message : e);
+        }
         out[OUT.DAYS] = 0;
         skipped++;
       } else {
