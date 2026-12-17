@@ -47,8 +47,8 @@ Columns it adds at the right of the sheet (only if they are missing):
   days can still shift a little. For finalized data only, set
   `INCLUDE_FRESH_DATA: false` and `DATA_LAG_DAYS: 3`.
 - Right after a change, a row shows a 28-day baseline in the "before" columns
-  until the first day after the change is in Search Console. Treat anything under 14 days as an
-  early read; 28 days is the reliable comparison.
+  until the first day after the change is in Search Console.
+- Treat anything under 14 days as an early read; 28 days is the reliable comparison.
 - A URL is matched with or without a trailing slash. Query strings are ignored.
 - Before/after compares calendar windows, so seasonality, algorithm updates and
   other site changes also show up in the numbers. CTR and position tell you
