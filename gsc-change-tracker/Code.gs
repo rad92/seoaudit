@@ -103,10 +103,11 @@ function run_(sheet, rowNumbers) {
   const ss = sheet.getParent();
   const tz = ss.getSpreadsheetTimeZone();
   const cols = ensureOutputColumns_(sheet);
-  const urlCol = cols[CONFIG.URL_HEADER];
-  const dateCol = cols[CONFIG.CHANGE_DATE_HEADER];
+  const urlCol = cols[key_(CONFIG.URL_HEADER)];
+  const dateCol = cols[key_(CONFIG.CHANGE_DATE_HEADER)];
   if (!urlCol || !dateCol) {
-    throw new Error(`Header row needs "${CONFIG.URL_HEADER}" and "${CONFIG.CHANGE_DATE_HEADER}" columns.`);
+    throw new Error(`Row ${CONFIG.HEADER_ROW} needs "${CONFIG.URL_HEADER}" and "${CONFIG.CHANGE_DATE_HEADER}" columns ` +
+      `(case doesn't matter). Rename them, or change URL_HEADER / CHANGE_DATE_HEADER in CONFIG.`);
   }
 
   const firstRow = rowNumbers[0];
@@ -163,12 +164,12 @@ function run_(sheet, rowNumbers) {
     }
     out[OUT.CHECKED] = new Date();
     // Clear stale numbers, then fill what we have.
-    Object.values(OUT).forEach(h => { row[cols[h] - 1] = h in out ? out[h] : ''; });
+    Object.values(OUT).forEach(h => { row[cols[key_(h)] - 1] = h in out ? out[h] : ''; });
   }
 
   // Write back only the output columns.
   Object.values(OUT).forEach(h => {
-    const c = cols[h];
+    const c = cols[key_(h)];
     sheet.getRange(firstRow, c, block.length, 1).setValues(block.map(r => [r[c - 1]]));
   });
 
@@ -255,23 +256,26 @@ function getSheet_() {
   return sheet;
 }
 
-/** Returns {header: columnNumber}; adds any missing output columns. */
+/** Header text -> lookup key: case, extra spaces and line breaks don't matter. */
+function key_(h) { return String(h).replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+/** Returns {key_(header): columnNumber}; adds any missing output columns. */
 function ensureOutputColumns_(sheet) {
   const lastCol = Math.max(sheet.getLastColumn(), 1);
   const headers = sheet.getRange(CONFIG.HEADER_ROW, 1, 1, lastCol).getValues()[0];
   const cols = {};
-  headers.forEach((h, i) => { const k = String(h).trim(); if (k && !cols[k]) cols[k] = i + 1; });
+  headers.forEach((h, i) => { const k = key_(h); if (k && !cols[k]) cols[k] = i + 1; });
 
   let next = lastCol + 1;
-  const headerCell = sheet.getRange(CONFIG.HEADER_ROW, cols[CONFIG.URL_HEADER] || 1);
+  const headerCell = sheet.getRange(CONFIG.HEADER_ROW, cols[key_(CONFIG.URL_HEADER)] || 1);
   Object.values(OUT).forEach(h => {
-    if (cols[h]) return;
+    if (cols[key_(h)]) return;
     if (next > sheet.getMaxColumns()) sheet.insertColumnAfter(sheet.getMaxColumns());
     const cell = sheet.getRange(CONFIG.HEADER_ROW, next);
     headerCell.copyTo(cell, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
     cell.setValue(h);
-    cols[h] = next++;
-    addFormatting_(sheet, h, cols[h]);
+    cols[key_(h)] = next;
+    addFormatting_(sheet, h, next++);
   });
   return cols;
 }
