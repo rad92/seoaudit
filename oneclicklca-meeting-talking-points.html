@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Click LCA – audit talking points</title>
+<meta name="claude:search" content="Meeting talking points for an AI search and brand consistency audit of One Click LCA. Each audit area gets two or three sentences on why it matters and how it will be fixed, grouped into brand, AI visibility, technical and trust sections. Plain report layout with a score summary and section links, like a consultant's briefing note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#ececea);--mute:light-dark(#5a5a57,#a6a6a1);--plane:light-dark(#d8d8d4,#2a2a28);--line:light-dark(#d8d8d4,#3a3a37);--acc:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--plane);padding:48px 0 40px}
+header .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
+@media(max-width:800px){header .grid{grid-template-columns:minmax(0,1fr)}}
+.kicker{font-weight:500;color:var(--mute);margin:0 0 10px}
+h1{font-weight:500;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 16px}
+.lede{max-width:62ch;margin:0}
+.score{background:var(--bg);padding:24px;border:1px solid var(--line)}
+.score .big{font-size:64px;font-weight:700;line-height:1}
+.score .big span{font-size:22px;font-weight:500;color:var(--mute)}
+.bars{margin-top:16px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.track{height:10px;background:var(--plane)}
+.fill{height:100%;background:var(--ink)}
+.fill.low{background:var(--acc);outline:1px solid #b8a600}
+.note{font-size:13.5px;color:var(--mute);margin:14px 0 0}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+@media(max-width:900px){nav{position:static}}
+nav .scroll{display:flex;gap:22px;overflow-x:auto;padding:14px 0;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-weight:500;flex:none}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+section{padding:44px 0 8px}
+h2{font-size:30px;font-weight:500;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:70ch}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 40px}
+.item{border-top:1px solid var(--line);padding:18px 0 20px}
+.item h3{font-size:18px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:500;padding:1px 8px;background:var(--plane)}
+.tag.crit{background:var(--acc);color:#141414}
+.item p{margin:0 0 6px}
+.item .how{margin:0}
+.item b{font-weight:700}
+footer{margin-top:40px;background:var(--plane);padding:28px 0 40px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap grid">
+    <div>
+      <p class="kicker">One Click LCA · AI search &amp; brand audit · meeting notes</p>
+      <h1>A strong category leader that AI engines describe inconsistently</h1>
+      <p class="lede">One Click LCA is a top-3 name for building life cycle assessment in the sources AI engines trust, but the brand publishes conflicting facts and gives engines no structured data to anchor on. Below is each audit area in two or three sentences: why it matters and how we will tackle it.</p>
+    </div>
+    <div class="score" aria-label="AI visibility score">
+      <div class="big">65 <span>/ 100 · needs work</span></div>
+      <div class="bars" id="bars"></div>
+      <p class="note">Our weighted rubric, not a measured AI Overview metric. We validate it with monthly prompt tracking.</p>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap scroll" id="nav"></div></nav>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap">Sources: live crawl of oneclicklca.com (Dec 2026) plus G2, Capterra, Crunchbase, PitchBook, LinkedIn, Reddit, Carbon Leadership Forum, WoodWorks, SE 2050, CALGreen, Ecochain and others. Full detail in the audit report and Excel workbook. Items marked "not yet audited" need a full-site crawler or the client's tool access.</div></footer>
+<script>
+{
+const score=[["Entity clarity",8,15],["Share of voice",15,20],["Fact consistency",7,15],["Technical readiness",10,15],["Reviews & sentiment",12,15],["Citable content",7,10],["Trust & narrative",6,10]];
+document.getElementById('bars').innerHTML=score.map(([n,s,m])=>{const p=Math.round(s/m*100);return `<div class="bar"><span>${n}</span><div class="track"><div class="fill${p<60?' low':''}" style="width:${p}%"></div></div><span>${s}/${m}</span></div>`}).join('');
+
+const groups=[
+{id:"brand",title:"Brand & messaging",sub:"What the brand is, who it serves and whether it tells one story.",items:[
+["Brand profile","Critical","AI engines build their answer about a company from the facts they find most often: founding, HQ, size, funding, acquisitions. Today those facts are spread across press releases, Crunchbase and LinkedIn, and several are out of date (headcount, 'Bionova').","We will publish one dated 'Key facts' page and use it as the single source for the website, llms.txt, press boilerplate and third-party profiles."],
+["Customers & social proof","Important","Named customers (AECOM, WSP, Arup, Saint-Gobain, Siemens Energy and others) are the strongest proof AI engines can repeat, but they sit as logos, not text. Logos are invisible to AI, and some names are outdated ('LafargeHolcim').","We will add a text-based customer list and the '10 of the top 10 architecture firms' proof points to the homepage and Facts page, with current company names."],
+["Value propositions","Important","Ease of use, the large database and BIM workflow land with AI and reviewers; 'AI-powered', 'win more bids' and biodiversity/circularity do not. Messages that third parties never repeat do not reach AI answers.","We will keep the messages that land, and seed the missing ones through case studies, partner content and review prompts so outside sources start repeating them."],
+["Positioning","Critical","The brand currently describes itself four ways, from 'construction & manufacturing' to 'every industry'. Engines blend conflicting claims into vague answers, so the brand loses its sharpest description.","We will agree one 40–60 word definition with the client and roll it out across the site, llms.txt, LinkedIn, Crunchbase, G2 and press boilerplate."],
+["Fact consistency","Critical","The same numbers appear in different versions: 150+ vs 170+ countries, 80+ vs 140+ standards, 'thousands' vs '5,000+' customers. Language models average or hedge conflicting facts, which makes answers look outdated or unreliable.","We will fix every conflicting page (starting with llms.txt and the 2023 funding release), add dated notes to old press releases and ask investors who republished them to update."],
+["Name variants","Important","'One Click LCA', 'OneClick LCA', 'OneClickLCA', 'One Click Lca' and 'Bionova' all circulate. Engines can split one company into several weaker entities.","We will declare the variants as alternate names in structured data and correct casing on Crunchbase, LinkedIn and the brand's own file names."],
+["Superlatives","Nice-to-have","'World-leading', 'world's largest' and '#1' appear on every page without a source. AI engines tend to drop or hedge claims they cannot verify.","We will attach a dated proof point to each claim (e.g. '500,000+ datasets, Dec 2026') so it survives in AI answers."]
+]},
+{id:"ai",title:"AI visibility",sub:"Where the brand shows up in AI answers today, and how we will measure progress.",items:[
+["AI visibility by query type","Important","The brand is strong for building and embodied-carbon queries, but weak for general product-LCA queries and in North America. That gap is exactly where its post-SimaPro growth story sits.","We will target each weak query type with dedicated pages and off-site mentions, prioritising general LCA and US/Canadian queries."],
+["AI visibility score (65/100)","Important","A single score gives the client a baseline and a way to show progress to leadership. It is our rubric, built from the signals AI engines rely on, not a vendor metric.","We will re-score quarterly against the same rubric so movement is comparable."],
+["Prompt tracking","Important","Only real AI answers prove whether changes work. We have 11 prompts across five engines (ChatGPT, Perplexity, Google AI Overviews, Gemini, Copilot) ready in the tracker.","We will run them monthly, or connect a tool such as Profound, Peec AI or Semrush AI Toolkit, and report mention rate, position and accuracy."],
+["SimaPro brand architecture","Important","SimaPro is a well-known LCA brand, but AI lists it separately and never credits it to One Click LCA. The 'across industries' claim cannot land until that link is made.","We will add 'part of One Click LCA' and parent-company schema on simapro.com and ask comparison sites to list 'SimaPro (by One Click LCA)'."],
+["North America gap","Important","Only 9 of 128 G2 reviews come from North America, and US sources favour free EC3 and Tally. AI engines answering US buyers therefore see less evidence for One Click LCA.","We will run a US/Canada review campaign and build content around CALGreen, Buy Clean and LEED v5."]
+]},
+{id:"tech",title:"Technical & AI readiness",sub:"Whether machines can read, crawl and trust the site.",items:[
+["Structured data (schema)","Critical","The homepage has no schema markup at all: no Organization, product, FAQ or rating data. Schema is how a site tells search and AI engines exactly who it is, and it is missing entirely.","We will add Organization, SoftwareApplication, FAQPage and Article schema sitewide through HubSpot modules. This is about one day of work."],
+["Wikipedia & Wikidata","Important","Large language models lean heavily on Wikipedia and Wikidata for company facts, and we found no entry for One Click LCA. Without one, engines piece the entity together from less reliable sources.","We will create a Wikidata item now and work toward an independent Wikipedia article. The coverage to qualify already exists, but the article must be written by an independent editor, not the brand."],
+["llms.txt","Important","One Click LCA is ahead of most peers with an llms.txt file (a guide written for AI agents), but it was last updated October 2025, covers 2 of 9 regions and states the wrong standards count.","We will correct it, add a Key facts section and the remaining locales, and put it on a quarterly refresh."],
+["robots.txt & AI crawlers","Nice-to-have","AI crawlers (GPTBot, ClaudeBot, PerplexityBot) are not blocked, which is good. The file does not list the sitemap location, which is a small missed signal for crawlers.","We will add a Sitemap line to robots.txt and confirm no AI crawler is blocked at the CDN or firewall level."],
+["International targeting (hreflang)","Nice-to-have","hreflang tags across 9 locales are set up correctly, so each country sees the right site version. This is a strength to protect, not a fix.","We will include hreflang in the monthly crawl so new pages do not break it."],
+["Redirects & redirect chains","Important","We found two redirect patterns: every 'Talk to an expert' and 'Book a demo' button goes through a HubSpot tracking redirect, and /llms.txt resolves to a HubSpot file URL. Crawlers and AI agents may not follow tracking redirects, so key conversion pages lose link signals. We have not yet run a full-site redirect-chain crawl.","We will switch the CTAs to clean, direct links (keeping tracking via JavaScript) and run a full Screaming Frog crawl to catch any multi-hop chains."],
+["404s & broken links","Not yet audited","Broken pages waste crawl budget, break the user journey and leave AI engines citing dead URLs. Our audit focused on brand and AI signals, so a sitewide 404 check is still outstanding.","We will run a full crawl plus Search Console coverage, fix or 301-redirect every broken URL, and prioritise pages that other sites link to."],
+["Core Web Vitals","Not yet audited","Page speed affects rankings and whether a page is chosen as a source. The site runs on HubSpot with heavy scripts, so this is a likely risk.","We will test key templates in PageSpeed Insights and field data, then trim render-blocking scripts."],
+["Backlinks & index coverage","Not yet audited","Authority and indexing decide which pages AI engines can draw from at all. Both need tools or access we did not have in this audit.","We will pull Ahrefs/Semrush backlink data and Search Console coverage for all 9 locales once the client gives access."]
+]},
+{id:"trust",title:"Trust & reputation",sub:"What third parties say about the brand, and the questions AI engines repeat.",items:[
+["Reviews & sentiment","Important","G2 4.5 (128 reviews) and Capterra 4.6 are strong, and users praise ease of use and support. The site still quotes an old review count, and price is the most common complaint.","We will keep review volume growing, update on-site counts and answer the pricing concern directly."],
+["Pricing transparency","Important","Pricing is quote-only, so AI engines fill the gap with a third-party estimate of €5k–20k a year. The brand loses control of its own price story.","We will publish price anchors or ranges and a pricing FAQ covering seats, project limits and free licences for educators and students."],
+["EPD Hub independence","Critical","A Reddit thread asks whether EPD Hub, the publisher of many One Click LCA EPDs, is truly independent. AI engines surface this doubt when buyers ask about trust.","We will publish a clear governance page listing all supported program operators and how verification is separated, and respond in the thread from an official account."],
+["Methodology & results","Important","A Carbon Leadership Forum thread notes One Click LCA results run lower than eTool's. Left unanswered, this becomes the narrative on accuracy.","We will publish a methodology page explaining scope and database differences, with links to independent benchmarking (SE 2050, CLF)."],
+["Climate credentials (E-E-A-T)","Nice-to-have","SBTi validation, WorldGBC, ECO Platform, WBCSD and a public GHG disclosure are strong trust signals for a carbon-software vendor, but they sit at the bottom of the About page.","We will surface them on the homepage and Facts page and include them in structured data."],
+["Answer-first content","Important","AI Overviews quote short, direct answers under question-style headings. The brand's guides (CPR, EPBD, Digital Product Passport) are solid, but written in marketing format.","We will restructure the top guides with question headings, 2–3 sentence answers, FAQ schema and cited sources."]
+]}
+];
+document.getElementById('nav').innerHTML=groups.map(g=>`<a href="#${g.id}">${g.title}</a>`).join('');
+const cls=p=>p==='Critical'?'tag crit':'tag';
+document.getElementById('main').innerHTML=groups.map(g=>`<section id="${g.id}"><h2>${g.title}</h2><p class="sub">${g.sub}</p><div class="items">${g.items.map(([t,p,why,how])=>`<div class="item"><h3>${t} <span class="${cls(p)}">${p}</span></h3><p>${why}</p><p class="how"><b>How we'll tackle it:</b> ${how}</p></div>`).join('')}</div></section>`).join('');
+}
+</script>
+</body>
+</html>
