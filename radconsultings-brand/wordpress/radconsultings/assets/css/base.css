@@ -1,0 +1,33 @@
+/* RadConsultings theme: base reset (replaces the website builder's base styles) */
+@font-face{font-family:"Inter";src:url("../fonts/Inter-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("../fonts/SpaceGrotesk-Variable.woff2") format("woff2");font-weight:300 700;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,sans-serif;font-size:14px;line-height:20px;color:#0b1222;background:#fff}
+h1,h2,h3,h4,h5,h6{font-weight:700;margin-bottom:10px}
+h1{font-size:38px;line-height:44px;margin-top:20px}
+h2{font-size:32px;line-height:36px;margin-top:20px}
+h3{font-size:24px;line-height:30px;margin-top:20px}
+h4{font-size:18px;line-height:24px;margin-top:10px}
+h5{font-size:14px;line-height:20px;margin-top:10px}
+h6{font-size:12px;line-height:18px;margin-top:10px}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:40px}
+blockquote{margin:0 0 10px}
+figure{margin:0 0 10px}
+a{background-color:transparent}
+img{max-width:100%;vertical-align:middle;display:inline-block;border:0}
+svg:not(:root){overflow:hidden}
+details,summary{display:block}
+summary{cursor:pointer}
+button,input,select,textarea{font:inherit;color:inherit;margin:0}
+.w-inline-block{max-width:100%;display:inline-block}
+.screen-reader-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)}
+/* simple layout for blog posts and other pages */
+.rc-page{max-width:760px;margin:0 auto;padding:64px 24px;font-size:17px;line-height:1.65}
+.rc-page h1{font-family:"Space Grotesk",sans-serif;font-size:40px;line-height:1.1;margin-bottom:24px}
+.rc-page h2{font-family:"Space Grotesk",sans-serif;font-size:28px;margin:40px 0 12px}
+.rc-page p{margin:0 0 16px}
+.rc-page a{color:#2f5bff}
+.rc-page-header{border-bottom:1px solid #e2e6ef;padding:20px 24px}
+.rc-page-header img{height:32px;width:auto}
