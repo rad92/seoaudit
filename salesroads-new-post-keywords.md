@@ -278,3 +278,40 @@ Picked from the client keyword list (5,096 rows). Each was checked against all 4
 - Voice AI or AI voice agents: belongs in the AI SDR post (pick #1).
 
 **Runner-up if #10 fails:** "how many touchpoints to make a sale B2B". Use it only as an FAQ in the sales cadence post, not as a separate post.
+
+---
+
+## Addendum 9 (2026-12-29): 10 more new-post keywords
+
+Found by matching every keyword in the client list against all 497 sitemap slugs (no close slug match), dropping consumer, job-seeker, location and tool-brand terms, then checking the nearest existing posts by hand. This batch excludes everything in the earlier picks and addenda, plus topics discussed separately: cold calling alternatives, cold call conversion rate, sales meeting strategies, sales performance metrics, sales process, and blending AI with human selling.
+
+| # | Primary keyword (+ variants from the list) | Working title | Links up to | Nearest existing post (kept separate) |
+|---|---|---|---|---|
+| 1 | product led vs sales led | Product-Led vs Sales-Led Growth: When SaaS Companies Need Outbound | /outsourced-sdr-services/, /saas-industry/ | none |
+| 2 | B2B sales statistics (+ sales productivity statistics, B2B sales conversion rates) | B2B Sales Statistics: The Numbers That Matter for Outbound | /outbound-calling-services/ | /tactics/cold-calling-vs-cold-emailing/ (channel stats only) |
+| 3 | B2B sales trends (+ future of B2B sales, next gen B2B sales) | B2B Sales Trends for 2027: What's Changing in How Buyers Buy | /outsourced-sdr-services/ | none (the 2024 AI posts are about AI only) |
+| 4 | common contract terms outsourced sales agencies (+ performance-based outsourced sales contracts with guarantees) | Outsourced Sales Contracts: 9 Terms to Check Before You Sign | /pricing/, /why-us/ | /outsourcing/sales-outsourcing-pricing/ and /outsourcing/b2b-sales-outsourcing/ (cost and vendor choice, not contract terms) |
+| 5 | B2B sales during recession | How to Keep B2B Pipeline Moving in a Recession | /outsourced-sdr-services/ | /leadership/sales-decline/ (diagnosing your own decline, not a market downturn) |
+| 6 | how to generate shipping leads (+ transportation leads generation) | Freight and Logistics Lead Generation: How to Reach Shippers and Supply-Chain Buyers | /logistics-supply-chain-industry/ | none in the blog |
+| 7 | B2B energy sales | B2B Energy Sales: How to Book Meetings With Facility and Procurement Buyers | /lead-generation-services/, /case-study/clean-energy/ | none |
+| 8 | how to generate leads for staffing ⚠️ | Lead Generation for Staffing Agencies: How to Win New Client Accounts | /appointment-setting-services/ | none |
+| 9 | ChatGPT prompts for sales reps (+ ChatGPT for B2B sales, ChatGPT sales) ⚠️ | 25 ChatGPT Prompts for SDRs: Research, Call Prep and Follow-Up | /outsourced-sdr-services/ | /leadership/ai-in-sales/ (strategy level, no prompts) |
+| 10 | B2B sales messaging ⚠️ | B2B Sales Messaging: A Framework for Outbound That Gets Replies | /outbound-email-services/, /outbound-calling-services/ | /tactics/b2b-sales-pitch/ (pitch examples) and /tactics/value-proposition/ |
+
+### Why each fits SalesRoads
+
+1. **Product-led vs sales-led.** SaaS founders ask this when self-serve signups stall at larger accounts. SalesRoads' answer is a hybrid where outbound SDRs reach the buyers who never sign up. SaaS is its largest vertical, and no existing post covers this.
+2. **B2B sales statistics.** A roundup of statistics earns links. Mix sourced third-party data (Gartner, LinkedIn State of Sales) with SalesRoads' own numbers (BioDigital, Agility, Bid Retriever, cold email reply rates). Link it to the cold call conversion rate post rather than repeating its funnel.
+3. **B2B sales trends.** A yearly post the site doesn't have. Base it on the *Sell Like A Leader* podcast guests, which makes it hard to copy, and update it each January under the same URL (no year in the slug).
+4. **Outsourced sales contract terms.** A bottom-of-funnel buyer checking a vendor. "No long-term commitment, cancel anytime" is a selling point SalesRoads can cover honestly, alongside who owns the data, replacing reps, meeting acceptance rules and notice periods. The earlier runner-up note (expand /outsourcing/b2b-sales-outsourcing/ for *questions to ask*) still applies. This post covers **contract terms only**.
+5. **B2B sales during a recession.** Outsourcing turns a fixed headcount cost into a variable one, which is the recession argument for SalesRoads. The sales-decline post is about root-cause analysis for your own team, which is a different question.
+6. **Freight and logistics lead generation.** It supports the logistics industry page, which has no blog content beneath it. Use the Unishippers, Kuebix and Körber results.
+7. **B2B energy sales.** The Clean Energy case study gives SalesRoads evidence to cite, and no post covers energy.
+8. **Staffing lead generation.** ⚠️ Staffing firms sell B2B by phone, so they're natural outbound buyers. **Write this only if SalesRoads has staffing clients to cite.**
+9. **ChatGPT prompts for sales reps.** ⚠️ Practical and easy to bookmark, and different from the AI strategy posts. Keep it to SDR tasks and link to the AI SDR vs human SDR post (pick #1), so the AI posts don't compete.
+10. **B2B sales messaging.** ⚠️ Cover how to build and test a message (problem, proof, ask), not pitch examples. Link to the pitch and value proposition posts for those. If Search Console shows the pitch post getting impressions for "sales messaging", expand that post instead.
+
+### Rejected in this pass
+- Job-seeker terms (how to get into B2B sales, entry-level, B2B sales for beginners).
+- Covered already: sales coaching, onboarding, incentives and motivation, pipeline templates, prospect research, account prioritization, enterprise or complex sales, inside vs outside sales, channel and partner sales, international sales.
+- Off-target: CPQ, digital sales rooms, B2C verticals, brand names (Walmart, Tesla and others), consumer "set up appointment" searches.
