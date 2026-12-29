@@ -235,3 +235,46 @@
 | B2B lead generation strategies (listicle) | /tactics/generating-b2b-leads/ (2.0% of traffic, 61 keywords, Oct Semrush). Retitle for "B2B lead generation strategies" and fold in the best sections. | /tactics/b2b-lead-generation-strategies/, /tactics/lead-generation-strategies/, /tactics/b2b-lead-generation/ |
 
 The pillar targets "lead generation" / "what is (B2B) lead generation"; the strategies page targets "B2B lead generation strategies". Link them both ways, and both to /lead-generation-services/.
+
+---
+
+## Addendum 8 (2026-12-29): 10 more new-post keywords
+
+Picked from the client keyword list (5,096 rows). Each was checked against all 497 sitemap URLs (refreshed today), the closest existing posts, and a `site:salesroads.com` search. None of them repeats the first 10 picks, the runners-up, or topics already briefed (Sales Navigator, challenges in B2B sales, ICP scoring, B2B sales pipeline, sales cadence).
+
+| # | Primary keyword (+ variants from the list) | Working title | Links up to | Closest existing post (keep separate) |
+|---|---|---|---|---|
+| 1 | best time to cold call (+ best time to send cold emails, best time to send B2B sales emails) | The Best Time to Cold Call (and Email) B2B Buyers, From Our Dial Data | /outbound-calling-services/ | /tactics/b2b-cold-calling/ (how to call, not when) |
+| 2 | cold email subject lines (+ B2B sales email subject lines, follow-up email subject lines, good subject lines for cold emails) | B2B Cold Email Subject Lines That Get Opened (and Why) | /outbound-email-services/ | /tactics/b2b-sales-email-templates/ (email bodies; only 2 mentions of subject lines) |
+| 3 | cold calling vs warm calling | Cold Calling vs Warm Calling: Which Gets More B2B Meetings? | /outbound-calling-services/ | /tactics/cold-warm-and-hot-leads/ (lead temperature, not call type) |
+| 4 | intent data for lead generation (+ how to generate leads with intent data, B2B intent data providers) | How to Use Intent Data for B2B Lead Generation (Without Chasing False Signals) | /account-based-marketing-data/, /lead-generation-services/ | /tactics/buying-signals/ (signals in conversations; 0 mentions of intent data) |
+| 5 | trade show lead generation (+ how to generate leads at trade shows, event lead generation, trade show lead generation ideas) | Trade Show Lead Generation: Book Meetings Before the Show, Follow Up After | /appointment-setting-services/ | none |
+| 6 | MSP lead generation (+ MSP appointment setting, managed services appointment setting, lead generation strategies for managed service providers) | MSP Lead Generation: How Managed Service Providers Fill Their Pipeline | /appointment-setting-services/, /saas-industry/ | /tactics/technology-sales-b2b-appointment-setting/ (all tech sales; no MSP content) |
+| 7 | cybersecurity lead generation (+ appointment setting for cybersecurity SaaS, cyber security lead generation outsourced) | Cybersecurity Lead Generation: Reaching CISOs Who Ignore Vendors | /lead-generation-services/, /saas-industry/ | /tactics/technology-sales-b2b-appointment-setting/ (1 passing mention) |
+| 8 | sales development team expansion (+ expansion strategies, challenges, best practices; how to scale an SDR team) | How to Scale an SDR Team From 2 Reps to 12 | /outsourced-sdr-services/, /pricing/ | /about-salesroads/why-salesroads-recommends-starting-with-at-least-two-sdrs/ (how many to start with) and /leadership/building-your-first-sales-team/ (first hires) |
+| 9 | average B2B sales cycle length (+ B2B sales cycles getting longer) ⚠️ | Average B2B Sales Cycle Length: Benchmarks by Deal Size and Industry | /appointment-setting-services/ | /tactics/sales-cycle-stages/ (stages; mentions length 3 times) |
+| 10 | life science lead generation (+ biotech lead generation, biotechnology appointment setting, lead generation services for life sciences) ⚠️ | Life Science Lead Generation: Reaching Lab, R&D and Procurement Buyers | /healthcare-industry/, /lead-generation-services/ | /tactics/healthcare-industry-appointment-setting/ (providers and hospitals, not life sciences) |
+
+### Why each fits SalesRoads
+
+1. **Best time to cold call.** SalesRoads makes calls every day, so it can publish its own day-and-hour connect data. Cognism, ZoomInfo and a Reddit thread rank with similar data. The searcher is an SDR or manager who runs outreach, and phone-first is SalesRoads' core approach.
+2. **Cold email subject lines.** The searcher already sends cold email, which is the outbound email service's buyer. SalesRoads has reply-rate data (dashboard: 3.78% reply, 16.75% positive). Competitors Belkins and Martal rank with their own studies, so original data is what wins this search.
+3. **Cold calling vs warm calling.** The ranking pages are SalesRoads' direct competitors (Martal, Superhuman Prospecting, Cognism). The phone-first view, plus the fact that SalesRoads warms calls with research and email touches first, gives it a stance the vendor pages lack.
+4. **Intent data for lead generation.** Vendors rank for this (ZoomInfo, Bombora, Intentsify). SalesRoads' angle is that intent data is a list-prioritization signal, and a person still has to verify that the buyer has a real need. That leads into list building and ABM data. Fix or redirect the 404 at /sales-intent-data/ before publishing.
+5. **Trade show lead generation.** Event-tech apps dominate the results, and almost none covers **booking meetings before the show and calling attendees after it**, which is an appointment-setting service. Manufacturing and SaaS clients exhibit at shows.
+6. **MSP lead generation.** Agencies rank, including Superhuman Prospecting, one of the sites SalesRoads asked to update its listing. MSPs sell complex B2B services by phone, and SalesRoads' lead generation page names IT services as a client category.
+7. **Cybersecurity lead generation.** Specialist agencies (CyberTheory, Ironpaper) rank. Security buyers ignore generic email, which supports a research-led, phone-verified approach. This extends the SaaS and technology content into a specific vertical.
+8. **Scaling an SDR team.** The results are thin (Reddit, LinkedIn posts, one agency guide), so it's the easiest win here. The pricing page shows exactly this progression (1 to 12 SDRs, with the per-rep cost falling), and the "at least two SDRs" post makes a natural first step.
+9. **Average B2B sales cycle length.** ⚠️ Results are benchmark pages. To keep it separate from /tactics/sales-cycle-stages/, focus only on the **numbers** (by deal size, industry and buyer level) and link to the stages post for the process. Check GSC first: if sales-cycle-stages already gets impressions for "sales cycle length", add a benchmark section to it instead.
+10. **Life science lead generation.** ⚠️ Agencies rank, and the audience (lab, R&D and procurement buyers) differs from healthcare providers. **Write this only if SalesRoads has life science or biotech clients to cite.** Otherwise, choose a runner-up below.
+
+### Considered and rejected
+
+- B2B sales commission or SDR commission: already covered by /leadership/sdr-salary-cost-of-sdr-team/ (10 mentions of commission).
+- Follow-up email templates, objection handling, lead qualification, nurturing, buyer persona, buying committee, territory plan, sales playbook: existing posts already cover them.
+- B2B data and lead lists: /tactics/list-building/, /outsourcing/cold-calling-lists/ and /outsourcing/how-salesroads-builds-prospect-list/ already cover this.
+- Industrial lead generation: too close to the manufacturing industry and appointment-setting pages.
+- Content marketing vs cold outreach: too close to /tactics/outbound-vs-inbound-sales/.
+- Voice AI or AI voice agents: belongs in the AI SDR post (pick #1).
+
+**Runner-up if #10 fails:** "how many touchpoints to make a sale B2B". Use it only as an FAQ in the sales cadence post, not as a separate post.
